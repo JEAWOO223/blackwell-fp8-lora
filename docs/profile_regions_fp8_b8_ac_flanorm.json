@@ -1,0 +1,1062 @@
+{
+ "wall_ms": 1306.6327199994703,
+ "kernel_ms": 957.3401909999913,
+ "tokens": 3839,
+ "by_region": {
+  "bwd:_FP8BaseMatmulBackward": 217.32581399999978,
+  "fwd:FP8FrozenLinear": 110.29132499999967,
+  "recompute:FP8FrozenLinear": 109.44592799999965,
+  "fwd:LoRA(FP8FrozenLinear)": 63.77019199999996,
+  "recompute:LoRA(FP8FrozenLinear)": 60.87483099999999,
+  "bwd:ChunkGatedDeltaRuleFunctionBackward": 58.35260999999999,
+  "bwd:MulBackward0": 38.33227600000002,
+  "recompute:Qwen3_5GatedDeltaNet": 37.690098,
+  "bwd:ScaledDotProductEfficientAttentionBackward0": 37.430616,
+  "fwd:Qwen3_5GatedDeltaNet": 37.040786,
+  "bwd:MmBackward0": 31.91379000000001,
+  "fwd:Qwen3_5Attention": 17.970881999999992,
+  "recompute:Qwen3_5Attention": 17.56276599999999,
+  "recompute:Qwen3_5MLP": 15.891049999999998,
+  "fwd:Qwen3_5MLP": 15.827314000000005,
+  "bwd:CausalConv1dFunctionBackward": 13.589085999999996,
+  "bwd:NativeDropoutBackward0": 12.879001,
+  "기타(옵티마이저·손실·collate)": 10.752224,
+  "bwd:LayerNormFunctionBackward": 9.994691,
+  "bwd:SiluBackward0": 9.200675999999998,
+  "bwd:LayerNormGatedFunctionBackward": 5.441281999999999,
+  "bwd:ExpandBackward0": 4.030466000000001,
+  "bwd:SplitWithSizesBackward0": 3.6876219999999993,
+  "recompute:RMSNorm": 3.608355000000001,
+  "bwd:SliceBackward0": 2.70184,
+  "fwd:RMSNorm": 2.540933999999999,
+  "fwd:FusedRMSNormGated": 2.500337,
+  "recompute:FusedRMSNormGated": 2.482875,
+  "bwd:SplitBackward0": 1.2932190000000001,
+  "bwd:SigmoidBackward0": 1.0626839999999997,
+  "bwd:ViewBackward0": 0.9546810000000001,
+  "bwd:ToCopyBackward0": 0.6413050000000006,
+  "bwd:NegBackward0": 0.075902,
+  "bwd:SoftplusBackward0": 0.07119900000000001,
+  "bwd:IndexBackward0": 0.055732000000000004,
+  "fwd:Qwen3_5TextRotaryEmbedding": 0.023600999999999997,
+  "fwd:Embedding": 0.018834,
+  "bwd:GatherBackward0": 0.0043,
+  "bwd:MeanBackward0": 0.001833,
+  "bwd:ExpBackward0": 0.001833,
+  "bwd:WhereBackward0": 0.001768,
+  "bwd:PowBackward0": 0.001767,
+  "bwd:MaskedFillBackward0": 0.000966,
+  "bwd:LogSoftmaxBackward0": 0.0009
+ },
+ "by_op_region": [
+  [
+   "aten::_scaled_mm",
+   "bwd:_FP8BaseMatmulBackward",
+   106.71285800000007
+  ],
+  [
+   "aten::_scaled_mm",
+   "fwd:FP8FrozenLinear",
+   97.74285
+  ],
+  [
+   "aten::_scaled_mm",
+   "recompute:FP8FrozenLinear",
+   97.54761299999997
+  ],
+  [
+   "aten::copy_",
+   "bwd:_FP8BaseMatmulBackward",
+   69.66948799999993
+  ],
+  [
+   "aten::mul",
+   "bwd:MulBackward0",
+   38.166739000000014
+  ],
+  [
+   "aten::_efficient_attention_backward",
+   "bwd:ScaledDotProductEfficientAttentionBackward0",
+   37.430616
+  ],
+  [
+   "aten::mm",
+   "bwd:MmBackward0",
+   30.061062999999997
+  ],
+  [
+   "aten::add",
+   "fwd:LoRA(FP8FrozenLinear)",
+   23.573604000000003
+  ],
+  [
+   "aten::add",
+   "recompute:LoRA(FP8FrozenLinear)",
+   21.780536000000005
+  ],
+  [
+   "aten::add_",
+   "bwd:_FP8BaseMatmulBackward",
+   16.297755999999996
+  ],
+  [
+   "triton/other:chunk_bwd_kernel_dqkwg",
+   "bwd:ChunkGatedDeltaRuleFunctionBackward",
+   14.011451999999998
+  ],
+  [
+   "aten::mul",
+   "fwd:LoRA(FP8FrozenLinear)",
+   13.843314000000001
+  ],
+  [
+   "aten::mul",
+   "recompute:LoRA(FP8FrozenLinear)",
+   13.486034999999994
+  ],
+  [
+   "aten::native_dropout",
+   "recompute:LoRA(FP8FrozenLinear)",
+   13.169700000000004
+  ],
+  [
+   "aten::native_dropout",
+   "fwd:LoRA(FP8FrozenLinear)",
+   13.109411999999999
+  ],
+  [
+   "aten::mm",
+   "fwd:LoRA(FP8FrozenLinear)",
+   12.720128000000003
+  ],
+  [
+   "triton/other:_cast_kernel",
+   "bwd:_FP8BaseMatmulBackward",
+   12.705726999999998
+  ],
+  [
+   "aten::mm",
+   "recompute:LoRA(FP8FrozenLinear)",
+   11.915246000000005
+  ],
+  [
+   "triton/other:_amax_kernel",
+   "bwd:_FP8BaseMatmulBackward",
+   11.789347
+  ],
+  [
+   "aten::_efficient_attention_forward",
+   "fwd:Qwen3_5Attention",
+   11.627349
+  ],
+  [
+   "aten::_efficient_attention_forward",
+   "recompute:Qwen3_5Attention",
+   11.393609999999999
+  ],
+  [
+   "triton/other:chunk_gated_delta_rule_bwd_kernel_",
+   "bwd:ChunkGatedDeltaRuleFunctionBackward",
+   11.216372000000002
+  ],
+  [
+   "aten::native_dropout_backward",
+   "bwd:NativeDropoutBackward0",
+   10.379860000000003
+  ],
+  [
+   "aten::mul",
+   "recompute:Qwen3_5MLP",
+   9.595550000000001
+  ],
+  [
+   "aten::mul",
+   "fwd:Qwen3_5MLP",
+   9.554216000000002
+  ],
+  [
+   "aten::silu_backward",
+   "bwd:SiluBackward0",
+   9.200675999999998
+  ],
+  [
+   "triton/other:causal_conv1d_bwd_kernel",
+   "bwd:CausalConv1dFunctionBackward",
+   8.995276
+  ],
+  [
+   "triton/other:prepare_wy_repr_bwd_kernel",
+   "bwd:ChunkGatedDeltaRuleFunctionBackward",
+   8.455665000000002
+  ],
+  [
+   "triton/other:chunk_gated_delta_rule_fwd_kernel_",
+   "fwd:Qwen3_5GatedDeltaNet",
+   7.211379000000003
+  ],
+  [
+   "triton/other:chunk_gated_delta_rule_fwd_kernel_",
+   "bwd:ChunkGatedDeltaRuleFunctionBackward",
+   7.1922109999999995
+  ],
+  [
+   "triton/other:chunk_gated_delta_rule_fwd_kernel_",
+   "recompute:Qwen3_5GatedDeltaNet",
+   7.17498
+  ],
+  [
+   "triton/other:_amax_kernel",
+   "fwd:FP8FrozenLinear",
+   6.902012000000001
+  ],
+  [
+   "triton/other:chunk_fwd_kernel_o",
+   "recompute:Qwen3_5GatedDeltaNet",
+   6.610806
+  ],
+  [
+   "triton/other:chunk_fwd_kernel_o",
+   "fwd:Qwen3_5GatedDeltaNet",
+   6.5195359999999996
+  ],
+  [
+   "aten::copy_",
+   "recompute:Qwen3_5GatedDeltaNet",
+   6.507772000000002
+  ],
+  [
+   "aten::silu",
+   "recompute:Qwen3_5MLP",
+   6.2955
+  ],
+  [
+   "aten::silu",
+   "fwd:Qwen3_5MLP",
+   6.273098000000001
+  ],
+  [
+   "triton/other:_amax_kernel",
+   "recompute:FP8FrozenLinear",
+   6.213494999999997
+  ],
+  [
+   "triton/other:l2norm_bwd_kernel",
+   "bwd:ChunkGatedDeltaRuleFunctionBackward",
+   5.990361999999999
+  ],
+  [
+   "aten::copy_",
+   "fwd:Qwen3_5GatedDeltaNet",
+   5.961757
+  ],
+  [
+   "triton/other:layer_norm_bwd_kernel",
+   "bwd:LayerNormFunctionBackward",
+   5.869691
+  ],
+  [
+   "triton/other:_cast_kernel",
+   "recompute:FP8FrozenLinear",
+   5.526486999999995
+  ],
+  [
+   "triton/other:_cast_kernel",
+   "fwd:FP8FrozenLinear",
+   5.489448999999999
+  ],
+  [
+   "triton/other:layer_norm_gated_bwd_kernel",
+   "bwd:LayerNormGatedFunctionBackward",
+   5.356316999999999
+  ],
+  [
+   "triton/other:recompute_w_u_fwd_kernel",
+   "bwd:ChunkGatedDeltaRuleFunctionBackward",
+   4.772742999999999
+  ],
+  [
+   "triton/other:recompute_w_u_fwd_kernel",
+   "fwd:Qwen3_5GatedDeltaNet",
+   4.3839690000000004
+  ],
+  [
+   "triton/other:recompute_w_u_fwd_kernel",
+   "recompute:Qwen3_5GatedDeltaNet",
+   4.362235999999999
+  ],
+  [
+   "triton/other:causal_conv1d_fwd_kernel",
+   "bwd:CausalConv1dFunctionBackward",
+   4.295502000000001
+  ],
+  [
+   "aten::sum",
+   "bwd:ExpandBackward0",
+   4.030466000000001
+  ],
+  [
+   "triton/other:chunk_bwd_kernel_dv_local",
+   "bwd:ChunkGatedDeltaRuleFunctionBackward",
+   3.946191
+  ],
+  [
+   "triton/other:l2norm_fwd_kernel",
+   "recompute:Qwen3_5GatedDeltaNet",
+   3.8274910000000006
+  ],
+  [
+   "triton/other:causal_conv1d_fwd_kernel",
+   "recompute:Qwen3_5GatedDeltaNet",
+   3.8240600000000002
+  ],
+  [
+   "triton/other:l2norm_fwd_kernel",
+   "fwd:Qwen3_5GatedDeltaNet",
+   3.8229260000000003
+  ],
+  [
+   "triton/other:causal_conv1d_fwd_kernel",
+   "fwd:Qwen3_5GatedDeltaNet",
+   3.7525239999999997
+  ],
+  [
+   "aten::cat",
+   "bwd:SplitWithSizesBackward0",
+   3.6876219999999993
+  ],
+  [
+   "aten::add",
+   "기타(옵티마이저·손실·collate)",
+   3.547119
+  ],
+  [
+   "triton/other:layer_norm_fwd_kernel",
+   "recompute:RMSNorm",
+   2.8520730000000003
+  ],
+  [
+   "aten::add_",
+   "bwd:LayerNormFunctionBackward",
+   2.7085759999999994
+  ],
+  [
+   "aten::add_",
+   "bwd:ChunkGatedDeltaRuleFunctionBackward",
+   2.5266119999999996
+  ],
+  [
+   "triton/other:layer_norm_gated_fwd_kernel",
+   "fwd:FusedRMSNormGated",
+   2.500337
+  ],
+  [
+   "aten::add_",
+   "bwd:NativeDropoutBackward0",
+   2.4991410000000003
+  ],
+  [
+   "triton/other:layer_norm_gated_fwd_kernel",
+   "recompute:FusedRMSNormGated",
+   2.482875
+  ],
+  [
+   "triton/other:chunk_gated_delta_rule_fwd_kkt_sol",
+   "fwd:Qwen3_5GatedDeltaNet",
+   2.286739
+  ],
+  [
+   "triton/other:chunk_gated_delta_rule_fwd_kkt_sol",
+   "recompute:Qwen3_5GatedDeltaNet",
+   2.283936
+  ],
+  [
+   "aten::cat",
+   "fwd:Qwen3_5Attention",
+   2.1042
+  ],
+  [
+   "aten::copy_",
+   "fwd:Qwen3_5Attention",
+   1.9617940000000003
+  ],
+  [
+   "aten::copy_",
+   "recompute:Qwen3_5Attention",
+   1.9565609999999998
+  ],
+  [
+   "aten::mm",
+   "기타(옵티마이저·손실·collate)",
+   1.9137629999999999
+  ],
+  [
+   "aten::cat",
+   "recompute:Qwen3_5Attention",
+   1.904226
+  ],
+  [
+   "aten::add",
+   "bwd:MmBackward0",
+   1.8527270000000002
+  ],
+  [
+   "triton/other:layer_norm_fwd_kernel",
+   "fwd:RMSNorm",
+   1.7882249999999995
+  ],
+  [
+   "aten::mul",
+   "fwd:Qwen3_5GatedDeltaNet",
+   1.5543589999999994
+  ],
+  [
+   "aten::mul",
+   "recompute:Qwen3_5GatedDeltaNet",
+   1.5301909999999999
+  ],
+  [
+   "aten::_foreach_mul_",
+   "기타(옵티마이저·손실·collate)",
+   1.348954
+  ],
+  [
+   "aten::mul",
+   "recompute:Qwen3_5Attention",
+   1.324455
+  ],
+  [
+   "aten::mul",
+   "fwd:Qwen3_5Attention",
+   1.3019220000000002
+  ],
+  [
+   "aten::cat",
+   "bwd:SplitBackward0",
+   1.2932190000000001
+  ],
+  [
+   "aten::copy_",
+   "bwd:SliceBackward0",
+   1.2326869999999999
+  ],
+  [
+   "aten::copy_",
+   "bwd:LayerNormFunctionBackward",
+   1.082048
+  ],
+  [
+   "aten::sigmoid_backward",
+   "bwd:SigmoidBackward0",
+   1.0626839999999997
+  ],
+  [
+   "aten::mm",
+   "recompute:Qwen3_5GatedDeltaNet",
+   0.8932780000000001
+  ],
+  [
+   "aten::mm",
+   "fwd:Qwen3_5GatedDeltaNet",
+   0.885117
+  ],
+  [
+   "aten::_foreach_addcdiv_",
+   "기타(옵티마이저·손실·collate)",
+   0.863814
+  ],
+  [
+   "aten::add_",
+   "bwd:SliceBackward0",
+   0.8613439999999997
+  ],
+  [
+   "aten::copy_",
+   "recompute:RMSNorm",
+   0.7562820000000001
+  ],
+  [
+   "aten::copy_",
+   "fwd:RMSNorm",
+   0.752709
+  ],
+  [
+   "aten::add",
+   "bwd:ViewBackward0",
+   0.719013
+  ],
+  [
+   "aten::_foreach_lerp_",
+   "기타(옵티마이저·손실·collate)",
+   0.685843
+  ],
+  [
+   "aten::_foreach_addcmul_",
+   "기타(옵티마이저·손실·collate)",
+   0.6577759999999999
+  ],
+  [
+   "aten::copy_",
+   "bwd:ToCopyBackward0",
+   0.6413050000000006
+  ],
+  [
+   "aten::fill_",
+   "bwd:SliceBackward0",
+   0.6078090000000002
+  ],
+  [
+   "aten::sigmoid",
+   "recompute:Qwen3_5Attention",
+   0.572608
+  ],
+  [
+   "aten::sigmoid",
+   "fwd:Qwen3_5Attention",
+   0.564275
+  ],
+  [
+   "aten::copy_",
+   "fwd:LoRA(FP8FrozenLinear)",
+   0.523734
+  ],
+  [
+   "aten::copy_",
+   "recompute:LoRA(FP8FrozenLinear)",
+   0.5233139999999996
+  ],
+  [
+   "aten::_foreach_div_",
+   "기타(옵티마이저·손실·collate)",
+   0.462807
+  ],
+  [
+   "aten::_foreach_sqrt",
+   "기타(옵티마이저·손실·collate)",
+   0.451073
+  ],
+  [
+   "aten::_foreach_add_",
+   "기타(옵티마이저·손실·collate)",
+   0.44874
+  ],
+  [
+   "aten::fill_",
+   "recompute:Qwen3_5GatedDeltaNet",
+   0.29973700000000003
+  ],
+  [
+   "aten::sum",
+   "bwd:LayerNormFunctionBackward",
+   0.288442
+  ],
+  [
+   "aten::fill_",
+   "fwd:Qwen3_5GatedDeltaNet",
+   0.28844000000000003
+  ],
+  [
+   "aten::sum",
+   "bwd:CausalConv1dFunctionBackward",
+   0.278437
+  ],
+  [
+   "aten::copy_",
+   "bwd:ViewBackward0",
+   0.23566800000000002
+  ],
+  [
+   "aten::_foreach_norm",
+   "기타(옵티마이저·손실·collate)",
+   0.235304
+  ],
+  [
+   "aten::add",
+   "fwd:Qwen3_5Attention",
+   0.19090399999999996
+  ],
+  [
+   "aten::add",
+   "recompute:Qwen3_5Attention",
+   0.19016900000000003
+  ],
+  [
+   "aten::add_",
+   "bwd:MulBackward0",
+   0.16553700000000002
+  ],
+  [
+   "triton/other:chunk_local_cumsum_scalar_kernel",
+   "recompute:Qwen3_5GatedDeltaNet",
+   0.16450299999999998
+  ],
+  [
+   "triton/other:chunk_local_cumsum_scalar_kernel",
+   "fwd:Qwen3_5GatedDeltaNet",
+   0.163735
+  ],
+  [
+   "aten::fill_",
+   "recompute:FP8FrozenLinear",
+   0.158333
+  ],
+  [
+   "aten::fill_",
+   "fwd:FP8FrozenLinear",
+   0.15701400000000024
+  ],
+  [
+   "aten::fill_",
+   "bwd:_FP8BaseMatmulBackward",
+   0.15063799999999994
+  ],
+  [
+   "triton/other:chunk_local_cumsum_scalar_kernel",
+   "bwd:ChunkGatedDeltaRuleFunctionBackward",
+   0.132667
+  ],
+  [
+   "aten::sum",
+   "bwd:ChunkGatedDeltaRuleFunctionBackward",
+   0.108335
+  ],
+  [
+   "aten::where",
+   "recompute:Qwen3_5Attention",
+   0.0981
+  ],
+  [
+   "aten::where",
+   "fwd:Qwen3_5Attention",
+   0.097268
+  ],
+  [
+   "aten::sum",
+   "bwd:LayerNormGatedFunctionBackward",
+   0.08496500000000001
+  ],
+  [
+   "aten::neg",
+   "bwd:NegBackward0",
+   0.075902
+  ],
+  [
+   "aten::neg",
+   "fwd:Qwen3_5Attention",
+   0.07446800000000002
+  ],
+  [
+   "aten::neg",
+   "recompute:Qwen3_5Attention",
+   0.074404
+  ],
+  [
+   "aten::softplus_backward",
+   "bwd:SoftplusBackward0",
+   0.07119900000000001
+  ],
+  [
+   "aten::add",
+   "fwd:Qwen3_5GatedDeltaNet",
+   0.064202
+  ],
+  [
+   "aten::add",
+   "recompute:Qwen3_5GatedDeltaNet",
+   0.063602
+  ],
+  [
+   "aten::sigmoid",
+   "recompute:Qwen3_5GatedDeltaNet",
+   0.06047100000000001
+  ],
+  [
+   "aten::sigmoid",
+   "fwd:Qwen3_5GatedDeltaNet",
+   0.059466000000000005
+  ],
+  [
+   "aten::fill_",
+   "fwd:Qwen3_5Attention",
+   0.04870199999999998
+  ],
+  [
+   "aten::fill_",
+   "recompute:Qwen3_5Attention",
+   0.04863299999999999
+  ],
+  [
+   "aten::add",
+   "bwd:LayerNormFunctionBackward",
+   0.045933999999999996
+  ],
+  [
+   "aten::softplus",
+   "recompute:Qwen3_5GatedDeltaNet",
+   0.041135
+  ],
+  [
+   "aten::softplus",
+   "fwd:Qwen3_5GatedDeltaNet",
+   0.04106799999999999
+  ],
+  [
+   "aten::index",
+   "기타(옵티마이저·손실·collate)",
+   0.0334
+  ],
+  [
+   "aten::fill_",
+   "bwd:IndexBackward0",
+   0.030867
+  ],
+  [
+   "aten::exp",
+   "recompute:Qwen3_5GatedDeltaNet",
+   0.024335000000000002
+  ],
+  [
+   "aten::exp",
+   "fwd:Qwen3_5GatedDeltaNet",
+   0.024168000000000005
+  ],
+  [
+   "aten::neg",
+   "recompute:Qwen3_5GatedDeltaNet",
+   0.021565000000000008
+  ],
+  [
+   "aten::neg",
+   "fwd:Qwen3_5GatedDeltaNet",
+   0.021401000000000003
+  ],
+  [
+   "aten::_unique2",
+   "기타(옵티마이저·손실·collate)",
+   0.020432000000000002
+  ],
+  [
+   "aten::copy_",
+   "bwd:CausalConv1dFunctionBackward",
+   0.019871000000000003
+  ],
+  [
+   "aten::gather",
+   "fwd:Embedding",
+   0.018834
+  ],
+  [
+   "aten::_index_put_impl_",
+   "bwd:IndexBackward0",
+   0.013400000000000002
+  ],
+  [
+   "aten::bitwise_and",
+   "기타(옵티마이저·손실·collate)",
+   0.011400999999999998
+  ],
+  [
+   "aten::copy_",
+   "fwd:Qwen3_5TextRotaryEmbedding",
+   0.009635
+  ],
+  [
+   "aten::sum",
+   "기타(옵티마이저·손실·collate)",
+   0.009066999999999999
+  ],
+  [
+   "aten::copy_",
+   "기타(옵티마이저·손실·collate)",
+   0.008667000000000001
+  ],
+  [
+   "aten::nonzero",
+   "기타(옵티마이저·손실·collate)",
+   0.006598
+  ],
+  [
+   "aten::mul",
+   "fwd:Qwen3_5TextRotaryEmbedding",
+   0.006367
+  ],
+  [
+   "aten::arange",
+   "기타(옵티마이저·손실·collate)",
+   0.004934
+  ],
+  [
+   "aten::any",
+   "기타(옵티마이저·손실·collate)",
+   0.0044329999999999994
+  ],
+  [
+   "aten::fill_",
+   "기타(옵티마이저·손실·collate)",
+   0.0038
+  ],
+  [
+   "aten::remainder",
+   "bwd:IndexBackward0",
+   0.0037660000000000003
+  ],
+  [
+   "aten::cat",
+   "fwd:Qwen3_5TextRotaryEmbedding",
+   0.003299
+  ],
+  [
+   "aten::bitwise_not",
+   "기타(옵티마이저·손실·collate)",
+   0.002967
+  ],
+  [
+   "aten::mul",
+   "bwd:IndexBackward0",
+   0.002934
+  ],
+  [
+   "aten::fill_",
+   "bwd:GatherBackward0",
+   0.002867
+  ],
+  [
+   "aten::mul",
+   "기타(옵티마이저·손실·collate)",
+   0.002833
+  ],
+  [
+   "aten::le",
+   "기타(옵티마이저·손실·collate)",
+   0.0027660000000000002
+  ],
+  [
+   "aten::mean",
+   "기타(옵티마이저·손실·collate)",
+   0.002735
+  ],
+  [
+   "aten::eq",
+   "기타(옵티마이저·손실·collate)",
+   0.002734
+  ],
+  [
+   "aten::div_",
+   "bwd:IndexBackward0",
+   0.002333
+  ],
+  [
+   "aten::cat",
+   "기타(옵티마이저·손실·collate)",
+   0.002299
+  ],
+  [
+   "aten::sin",
+   "fwd:Qwen3_5TextRotaryEmbedding",
+   0.0021669999999999997
+  ],
+  [
+   "aten::cos",
+   "fwd:Qwen3_5TextRotaryEmbedding",
+   0.002133
+  ],
+  [
+   "aten::div",
+   "bwd:MeanBackward0",
+   0.001833
+  ],
+  [
+   "aten::all",
+   "기타(옵티마이저·손실·collate)",
+   0.0018
+  ],
+  [
+   "aten::mul",
+   "bwd:PowBackward0",
+   0.001767
+  ],
+  [
+   "aten::_index_put_impl_",
+   "기타(옵티마이저·손실·collate)",
+   0.001766
+  ],
+  [
+   "aten::linalg_vector_norm",
+   "기타(옵티마이저·손실·collate)",
+   0.0015329999999999999
+  ],
+  [
+   "aten::gather",
+   "기타(옵티마이저·손실·collate)",
+   0.001466
+  ],
+  [
+   "aten::arange",
+   "bwd:IndexBackward0",
+   0.001466
+  ],
+  [
+   "aten::scatter_add_",
+   "bwd:GatherBackward0",
+   0.001433
+  ],
+  [
+   "aten::where",
+   "기타(옵티마이저·손실·collate)",
+   0.001267
+  ],
+  [
+   "aten::ne",
+   "기타(옵티마이저·손실·collate)",
+   0.0012
+  ],
+  [
+   "aten::masked_fill_",
+   "기타(옵티마이저·손실·collate)",
+   0.0011339999999999998
+  ],
+  [
+   "aten::where",
+   "bwd:WhereBackward0",
+   0.001034
+  ],
+  [
+   "aten::_log_softmax",
+   "기타(옵티마이저·손실·collate)",
+   0.0010329999999999998
+  ],
+  [
+   "aten::reciprocal",
+   "기타(옵티마이저·손실·collate)",
+   0.0010329999999999998
+  ],
+  [
+   "aten::exp",
+   "기타(옵티마이저·손실·collate)",
+   0.001
+  ],
+  [
+   "aten::clamp",
+   "기타(옵티마이저·손실·collate)",
+   0.001
+  ],
+  [
+   "aten::neg",
+   "기타(옵티마이저·손실·collate)",
+   0.000967
+  ],
+  [
+   "aten::masked_fill_",
+   "bwd:MaskedFillBackward0",
+   0.000966
+  ],
+  [
+   "aten::add_",
+   "bwd:IndexBackward0",
+   0.000966
+  ],
+  [
+   "aten::sub",
+   "기타(옵티마이저·손실·collate)",
+   0.000933
+  ],
+  [
+   "aten::pow",
+   "기타(옵티마이저·손실·collate)",
+   0.000933
+  ],
+  [
+   "aten::add_",
+   "bwd:ExpBackward0",
+   0.000933
+  ],
+  [
+   "aten::gt",
+   "기타(옵티마이저·손실·collate)",
+   0.0009
+  ],
+  [
+   "aten::mul",
+   "bwd:ExpBackward0",
+   0.0009
+  ],
+  [
+   "aten::_log_softmax_backward_data",
+   "bwd:LogSoftmaxBackward0",
+   0.0009
+  ],
+  [
+   "aten::fill_",
+   "bwd:WhereBackward0",
+   0.000734
+  ]
+ ],
+ "elementwise_by_region": {
+  "bwd:_FP8BaseMatmulBackward": 86.11788199999992,
+  "fwd:LoRA(FP8FrozenLinear)": 51.050064000000006,
+  "recompute:LoRA(FP8FrozenLinear)": 48.959585000000004,
+  "bwd:MulBackward0": 38.332276000000014,
+  "recompute:Qwen3_5MLP": 15.89105,
+  "fwd:Qwen3_5MLP": 15.827314000000003,
+  "bwd:NativeDropoutBackward0": 12.879001000000002,
+  "bwd:SiluBackward0": 9.200675999999998,
+  "recompute:Qwen3_5GatedDeltaNet": 8.672176000000002,
+  "fwd:Qwen3_5GatedDeltaNet": 8.137528000000001,
+  "기타(옵티마이저·손실·collate)": 7.364844999999998,
+  "fwd:Qwen3_5Attention": 6.343533,
+  "recompute:Qwen3_5Attention": 6.169155999999999,
+  "bwd:LayerNormFunctionBackward": 4.124999999999999,
+  "bwd:ExpandBackward0": 4.030466000000001,
+  "bwd:SplitWithSizesBackward0": 3.6876219999999993,
+  "bwd:ChunkGatedDeltaRuleFunctionBackward": 2.7676139999999996,
+  "bwd:SliceBackward0": 2.70184,
+  "bwd:MmBackward0": 1.8527270000000002,
+  "bwd:SplitBackward0": 1.2932190000000001,
+  "bwd:SigmoidBackward0": 1.0626839999999997,
+  "bwd:ViewBackward0": 0.954681,
+  "recompute:RMSNorm": 0.7562820000000001,
+  "fwd:RMSNorm": 0.752709,
+  "bwd:ToCopyBackward0": 0.6413050000000006,
+  "bwd:CausalConv1dFunctionBackward": 0.298308,
+  "recompute:FP8FrozenLinear": 0.158333,
+  "fwd:FP8FrozenLinear": 0.15701400000000024,
+  "bwd:LayerNormGatedFunctionBackward": 0.08496500000000001,
+  "bwd:NegBackward0": 0.075902,
+  "bwd:IndexBackward0": 0.0371,
+  "fwd:Qwen3_5TextRotaryEmbedding": 0.019301,
+  "bwd:GatherBackward0": 0.0043,
+  "bwd:MeanBackward0": 0.001833,
+  "bwd:ExpBackward0": 0.001833,
+  "bwd:WhereBackward0": 0.001768,
+  "bwd:PowBackward0": 0.001767,
+  "bwd:MaskedFillBackward0": 0.000966
+ },
+ "bwd_nodes": {
+  "_FP8BaseMatmulBackward": 217.32581399999978,
+  "ChunkGatedDeltaRuleFunctionBackward": 58.35260999999999,
+  "MulBackward0": 38.33227600000002,
+  "ScaledDotProductEfficientAttentionBackward0": 37.430616,
+  "MmBackward0": 31.91379000000001,
+  "CausalConv1dFunctionBackward": 13.589085999999996,
+  "NativeDropoutBackward0": 12.879001,
+  "LayerNormFunctionBackward": 9.994691,
+  "SiluBackward0": 9.200675999999998,
+  "LayerNormGatedFunctionBackward": 5.441281999999999,
+  "ExpandBackward0": 4.030466000000001,
+  "SplitWithSizesBackward0": 3.6876219999999993,
+  "SliceBackward0": 2.70184,
+  "SplitBackward0": 1.2932190000000001,
+  "SigmoidBackward0": 1.0626839999999997,
+  "ViewBackward0": 0.9546810000000001,
+  "ToCopyBackward0": 0.6413050000000006,
+  "NegBackward0": 0.075902,
+  "SoftplusBackward0": 0.07119900000000001,
+  "IndexBackward0": 0.055732000000000004,
+  "GatherBackward0": 0.0043,
+  "MeanBackward0": 0.001833,
+  "ExpBackward0": 0.001833,
+  "WhereBackward0": 0.001768,
+  "PowBackward0": 0.001767,
+  "MaskedFillBackward0": 0.000966,
+  "LogSoftmaxBackward0": 0.0009
+ }
+}
