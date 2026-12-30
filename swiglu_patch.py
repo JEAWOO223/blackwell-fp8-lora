@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Woojea (JEAWOO223)
+# Made with Theseus. https://github.com/JEAWOO223/blackwell-fp8-lora
 """SwiGLU 융합 — Qwen3_5MLP.forward 의 `act(gate_proj(x)) * up_proj(x)` 를 FLA Triton `swiglu(gate, up)` 한 커널(fwd + fwdbwd)로
 (RTX 5070 Ti · WSL2 · 2026-10-17 · 영역 프로파일: MLP 비-GEMM fwd 17 + 재계산 17 + silu bwd 10 + mul bwd 몫).
 
@@ -16,7 +19,7 @@ ENABLED = os.environ.get("LEV_SWIGLU", "0") == "1"
 
 def apply(model: torch.nn.Module) -> str:
     if not ENABLED:
-        return "SwiGLU 융합 패치 꺼짐(LEV_SWIGLU=1 로 켠다)"
+        return "SwiGLU patch OFF, nothing changed. Set LEV_SWIGLU=1 before importing this file"
     from fla.modules.activations import swiglu
 
     n = skipped = 0
@@ -32,4 +35,4 @@ def apply(model: torch.nn.Module) -> str:
 
         m.forward = fwd
         n += 1
-    return f"SwiGLU 융합 패치 — Qwen3_5MLP {n}개 교체(FLA swiglu · silu(gate)*up 한 커널){' · 비-silu 건너뜀 ' + str(skipped) if skipped else ''}"
+    return f"SwiGLU patch on: {n} Qwen3_5MLP modules use the FLA kernel, {skipped} skipped"

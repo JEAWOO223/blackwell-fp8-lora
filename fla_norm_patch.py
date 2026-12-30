@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Woojea (JEAWOO223)
+# Made with Theseus. https://github.com/JEAWOO223/blackwell-fp8-lora
 """Qwen3.5 의 두 RMSNorm 을 FLA Triton 융합 커널로 — 커널 3호 후보 B (RTX 5070 Ti · WSL2 · 2026-10-17).
 
 왜: transformers `Qwen3_5RMSNorm`(층마다 2 + q/k norm + 최종) 과 `Qwen3_5RMSNormGated`(GDN 출력 · 24층) 는 순수 torch 라
@@ -43,15 +46,15 @@ def pin_autotune_keys() -> str:
             if o is not None and "NB" in getattr(o, "keys", []):
                 o.keys = [k for k in o.keys if k != "NB"]
                 n += 1
-    return f"autotune 키 'NB' 제거 {n}커널"
+    return f"'NB' taken out of the autotune keys of {n} kernels"
 
 
 def apply(model: torch.nn.Module) -> str:
     if not ENABLED:
-        return "FLA norm 패치 꺼짐(LEV_FLA_NORM=1 로 켠다)"
+        return "norm patch OFF, nothing changed. Set LEV_FLA_NORM=1 before importing this file"
     from fla.modules import FusedRMSNormGated, RMSNorm
 
-    pinned = pin_autotune_keys() if os.environ.get("LEV_FLA_NORM_PIN", "1") == "1" else "autotune 키 그대로(LEV_FLA_NORM_PIN=0)"
+    pinned = pin_autotune_keys() if os.environ.get("LEV_FLA_NORM_PIN", "1") == "1" else "autotune keys left alone (LEV_FLA_NORM_PIN=0)"
 
     n_plain = n_gated = 0
     for name, m in list(model.named_modules()):
@@ -74,4 +77,4 @@ def apply(model: torch.nn.Module) -> str:
             n_gated += 1
         new.weight.requires_grad_(m.weight.requires_grad)
         _swap(parent, attr, new)
-    return f"FLA norm 패치 — RMSNorm {n_plain} · RMSNormGated {n_gated} 교체(가중치 동결 · fp32 저장) · {pinned}"
+    return f"norm patch on: {n_plain} RMSNorm and {n_gated} RMSNormGated replaced, {pinned}"

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Woojea (JEAWOO223)
+# Made with Theseus. https://github.com/JEAWOO223/blackwell-fp8-lora
 """우리 커널 1호 — FP8 텐서 단위 동적 양자화(최댓값 → 스케일 → 변환)를 Triton 커널 2개로 (RTX 5070 Ti · WSL2).
 
 PyTorch 기본 연산(abs · amax · float 사본 · 곱 · clamp · 캐스트)은 fp32 중간 사본을 만들어 텐서 하나에 0.35~1.5ms 가 들었다

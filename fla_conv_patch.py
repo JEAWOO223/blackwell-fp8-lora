@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Woojea (JEAWOO223)
+# Made with Theseus. https://github.com/JEAWOO223/blackwell-fp8-lora
 """우리 커널 — transformers Qwen3.5 의 causal_conv1d_fn 을 FLA Triton causal_conv1d 로 바꿔 끼운다 (RTX 5070 Ti · WSL2).
 
 근거 = conv_kernel_test.py(2026-10-16 WSL): 출력·dx·dweight·dbias 최대 상대오차 7.5e-3 · 7.4e-3 · 3.6e-3 · 4.6e-3(bf16 수준 = 같은 결과)
@@ -12,11 +15,11 @@ import os
 
 def apply() -> str:
     if os.environ.get("LEV_FLA_CONV", "1") == "0":
-        return "우리 커널 끔(LEV_FLA_CONV=0)"
+        return "conv patch off (LEV_FLA_CONV=0)"
     try:
         from fla.modules.conv.causal_conv1d import causal_conv1d as fla_conv
     except Exception as exc:  # noqa: BLE001 — Windows venv 엔 fla/triton 이 없다
-        return f"우리 커널 미적용 — FLA 를 못 불러옴({type(exc).__name__}) · transformers 대체 경로 유지"
+        return f"conv patch not applied: could not import FLA ({type(exc).__name__}), transformers keeps its own code"
     import transformers.models.qwen3_5.modeling_qwen3_5 as m
 
     original = m.causal_conv1d_fn
@@ -31,4 +34,4 @@ def apply() -> str:
 
     causal_conv1d_fn.__wrapped_original__ = original
     m.causal_conv1d_fn = causal_conv1d_fn
-    return "우리 커널 적용 — Qwen3.5 causal_conv1d_fn -> FLA Triton(backend=triton)"
+    return "conv patch on: Qwen3.5 causal_conv1d_fn now runs the FLA Triton kernel"

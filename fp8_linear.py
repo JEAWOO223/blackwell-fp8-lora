@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Woojea (JEAWOO223)
+# Made with Theseus. https://github.com/JEAWOO223/blackwell-fp8-lora
 """FP8 고정 기반 Linear — LoRA 학습용(기반 가중치는 고정 · wgrad 없음) (RTX 5070 Ti · WSL2).
 
 순전파 y = x @ W^T : x 는 우리 커널(fp8_quant_kernel.quant_tensorwise)로 e4m3 변환 → torch._scaled_mm(cuBLASLt nvjet_sm120 · 텐서 스케일)
@@ -56,7 +59,7 @@ class FP8FrozenLinear(nn.Module):
                  free_original: bool = True, keep_wt8: bool = True):
         super().__init__()
         if linear.bias is not None:
-            raise ValueError("bias 있는 Linear 는 대상 밖")
+            raise ValueError("Linear layers with a bias are not supported")
         w = linear.weight.detach()
         sinv = (w.float().abs().amax().clamp(min=1e-12) / F8MAX[E4]).reshape(())
         self.register_buffer("w8", (w.float() / sinv).to(E4), persistent=False)

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Woojea (JEAWOO223)
+# Made with Theseus. https://github.com/JEAWOO223/blackwell-fp8-lora
 """FP8 판 최대 VRAM +4.2GB 원인 탐침 (RTX 5070 Ti · WSL2) — 변환 순간 피크와 학습 피크를 따로 잰다.
 
 env LEV_FP8=1 이면 FP8 변환 · LEV_FP8_FREE=0 이면 원본을 안 놓는 옛 동작 재현 · LEV_FP8_WT8=0 이면 전치 사본 없이(역전파마다 전치 복사).
@@ -13,7 +16,7 @@ from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-ROOT = Path(os.environ.get("LEV_ROOT", "/mnt/d/local_ai/lev"))
+ROOT = Path(os.environ.get("LEV_ROOT", "."))
 GB = 2**30
 
 

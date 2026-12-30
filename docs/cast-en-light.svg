@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 590" width="1240" height="590" role="img" aria-label="Inside the FP8 cast">
+<rect width="1240" height="590" fill="#ffffff"/>
+<text x="30" y="42" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="24" fill="#1f2328" text-anchor="start" font-weight="600">Inside the FP8 cast</text>
+<path d="M160 130L221 130" fill="none" stroke="#6e7781" stroke-width="2.5"/>
+<circle cx="160" cy="130" r="5" fill="#ffffff" stroke="#6e7781" stroke-width="2.5"/>
+<path d="M230 130L218 137L218 123Z" fill="#6e7781"/>
+<path d="M490 130L551 130" fill="none" stroke="#1a7f37" stroke-width="2.5"/>
+<circle cx="490" cy="130" r="5" fill="#ffffff" stroke="#1a7f37" stroke-width="2.5"/>
+<path d="M560 130L548 137L548 123Z" fill="#1a7f37"/>
+<path d="M760 130L821 130" fill="none" stroke="#1a7f37" stroke-width="2.5"/>
+<circle cx="760" cy="130" r="5" fill="#ffffff" stroke="#1a7f37" stroke-width="2.5"/>
+<path d="M830 130L818 137L818 123Z" fill="#1a7f37"/>
+<path d="M1090 130L1121 130" fill="none" stroke="#1a7f37" stroke-width="2.5"/>
+<circle cx="1090" cy="130" r="5" fill="#ffffff" stroke="#1a7f37" stroke-width="2.5"/>
+<path d="M1130 130L1118 137L1118 123Z" fill="#1a7f37"/>
+<path d="M95 172L95 220Q95 232 107 232L948 232Q960 232 960 220L960 199" fill="none" stroke="#6e7781" stroke-width="2.5"/>
+<circle cx="95" cy="172" r="5" fill="#ffffff" stroke="#6e7781" stroke-width="2.5"/>
+<path d="M960 190L953 202L967 202Z" fill="#6e7781"/>
+<text x="528" y="260" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#59636e" text-anchor="middle">x is read a second time. No fp32 copy is ever written.</text>
+<rect x="30" y="88" width="130" height="84" rx="9" fill="#f6f8fa" stroke="#8c959f" stroke-width="2"/>
+<text x="95.0" y="123.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">x</text>
+<text x="95.0" y="148.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#1f2328" text-anchor="middle">bf16</text>
+<rect x="230" y="70" width="260" height="120" rx="9" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+<text x="360.0" y="111.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#1a7f37" text-anchor="middle" font-weight="600">pass 1: max</text>
+<text x="360.0" y="136.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#1f2328" text-anchor="middle">max |x| in each block</text>
+<text x="360.0" y="161.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#1f2328" text-anchor="middle">atomic max → one number</text>
+<rect x="560" y="88" width="200" height="84" rx="9" fill="#f6f8fa" stroke="#8c959f" stroke-width="2"/>
+<text x="660.0" y="123.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">scale</text>
+<text x="660.0" y="148.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#1f2328" text-anchor="middle">FMAX / amax</text>
+<rect x="830" y="70" width="260" height="120" rx="9" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+<text x="960.0" y="111.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#1a7f37" text-anchor="middle" font-weight="600">pass 2: cast</text>
+<text x="960.0" y="136.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#1f2328" text-anchor="middle">x · scale → clamp</text>
+<text x="960.0" y="161.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#1f2328" text-anchor="middle">→ round → store</text>
+<rect x="1130" y="88" width="90" height="84" rx="9" fill="#f6f8fa" stroke="#8c959f" stroke-width="2"/>
+<text x="1175.0" y="123.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">x8</text>
+<text x="1175.0" y="148.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#1f2328" text-anchor="middle">FP8</text>
+<text x="30" y="330" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="24" fill="#1f2328" text-anchor="start" font-weight="600">Why RTX 40 needed its own version</text>
+<path d="M150 452H1090" stroke="#1f2328" stroke-width="2.5"/>
+<path d="M190 440V464" stroke="#1f2328" stroke-width="3"/>
+<text x="190" y="486" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">6.0</text>
+<path d="M620 444V460" stroke="#1f2328" stroke-width="2"/>
+<text x="608" y="486" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#59636e" text-anchor="end">6.25 (halfway)</text>
+<path d="M1050 440V464" stroke="#1f2328" stroke-width="3"/>
+<text x="1050" y="486" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">6.5</text>
+<circle cx="668" cy="452" r="8" fill="#0969da"/>
+<text x="680" y="486" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="17" fill="#0969da" text-anchor="start" font-weight="600">x · scale = 6.2533</text>
+<path d="M668 440C668 418 620 418 620 436" fill="none" stroke="#cf222e" stroke-width="2.5"/><path d="M620 441l-6 -10h12Z" fill="#cf222e"/>
+<path d="M612 434C560 390 250 390 196 428" fill="none" stroke="#cf222e" stroke-width="2.5"/><path d="M190 436l3 -13l9 9Z" fill="#cf222e"/>
+<text x="30" y="374" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="17" fill="#cf222e" text-anchor="start">Triton 3.8 and older on RTX 40: cut to fp16 first, it becomes exactly 6.25, and a tie rounds to 6.0</text>
+<path d="M676 440C740 396 980 396 1044 430" fill="none" stroke="#1a7f37" stroke-width="2.5"/><path d="M1050 437l-12 -4l9 -9Z" fill="#1a7f37"/>
+<text x="1210" y="536" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="17" fill="#1a7f37" text-anchor="end">round once: 6.2533 is above halfway, so 6.5</text>
+<text x="30" y="570" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="14" fill="#59636e" text-anchor="start">not to scale</text>
+</svg>

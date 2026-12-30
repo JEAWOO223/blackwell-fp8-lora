@@ -1,7 +1,8 @@
-# Versions the numbers in README.md were measured with (RTX 5070 Ti, WSL2 Ubuntu 24.04, CUDA 13.0 driver).
-# torch cu130 wheels: pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
+# Versions used for the numbers in README.md (WSL2 Ubuntu 24.04). Checked again on 2026-12-30 with exactly these.
+# torch wheels: pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
+# demo.py and test_exact.py need only torch and triton.
 torch==2.14.1
 triton==3.8.0
 flash-linear-attention==0.5.2
-transformers>=4.57
-peft>=0.14
+transformers==5.20.1
+peft==0.21.2

@@ -1,131 +1,202 @@
 # blackwell-fp8-lora
 
-FP8 training patches for **LoRA fine-tuning on consumer Blackwell (sm_120)** — measured end to end on an RTX 5070 Ti 16 GB.
+[한국어](README.ko.md)
 
-A full distillation run of a 4B hybrid model (Qwen3.5-4B: Gated DeltaNet x24 + full attention x8, LoRA r=32, batch 8, ~500-token sequences, gradient checkpointing) went from **11:31 to 5:29** per fold (2.1x) with **no measurable quality change**. Everything here is runtime monkey-patching on top of stock `torch` / `transformers` / `peft` / `flash-linear-attention` — no custom CUDA build, no model conversion step.
+I train small models at home on a gaming card, and it was slow. So I built these with Theseus, my AI partner.
 
-> Status: working notes turned into a repo. Code comments are in Korean; this README carries the numbers and the how-to. Measured on one machine (2026-10-17). Issues and PRs welcome.
+They are small GPU kernels and patches that run the frozen part of LoRA training in FP8. On an RTX 5070 Ti, one full training run of a 4B model went from **11:31 to 5:29**. Quality stayed the same as far as I could measure.
 
-![Full training run, bf16 vs FP8 stack, three runs on an RTX 5070 Ti](docs/results.png)
+You don't need a custom CUDA build and you don't convert the model. It patches stock `torch`, `transformers`, `peft` and `flash-linear-attention` at runtime.
 
-## Results
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/results-en-dark.svg"><img alt="Three full training runs on an RTX 5070 Ti. bf16 takes 11:31, 12:13 and 11:46. FP8 takes 5:29, 5:33 and 4:54." src="docs/results-en-light.svg"></picture>
 
-| Run (same seed, same data) | bf16 | FP8 stack (this repo) | Speedup |
+| Run (same seed, same data) | bf16 | FP8 | |
 |---|---|---|---|
 | Fold A, 2 epochs | 11:31 | **5:29** | 2.1x |
 | Fold B, 2 epochs | 12:13 | **5:33** | 2.2x |
 | Fold A, second seed | 11:46 | **4:54** | 2.4x |
-| Step throughput (batch 8) | 1,764 tok/s | **~3,600 tok/s** | 2.0x |
 
-Quality gate (fold A and fold B, same seed, same bf16 serving of both checkpoints): per-pair probability deltas stay inside bf16-vs-bf16 seed noise, recall / TPR / FPR identical, Brier score not worse (vs. labels and vs. the teacher). Tables are in `docs/` as they get cleaned up.
+Model: Qwen3.5-4B (24 Gated DeltaNet layers, 8 attention layers), LoRA r=32, batch 8, about 500 tokens per sequence, gradient checkpointing on. Measured on 2026-10-17.
 
-GEMM micro-benchmarks on the same card (M=4096, K=2560, N=9216):
+## Try it on your card
 
-| Kernel | TFLOPS | vs bf16 |
-|---|---|---|
-| bf16 `torch.matmul` | ~95 | 1.0x |
-| FP8 `torch._scaled_mm`, tensor-wise scale | ~300 | 3.15x |
-| FP8 `_scaled_mm`, row-wise scale | ~190 | 2.0x |
-| MXFP8 (cuBLASLt block-scaled, cutlass sm120 kernel) | 322–341 | ~3.4x, no faster than tensor-wise here |
-
-The gap between 3.15x on the GEMM and 2.1x end to end is the rest of the step: LoRA branch, norms, attention, elementwise, optimizer, and ~27% GPU idle that we have not removed yet (see "What did not help").
-
-## Environment
-
-- RTX 5070 Ti 16 GB (Blackwell, compute capability 12.0, consumer part — **not** sm_100: no tcgen05 / TMEM paths)
-- WSL2 Ubuntu 24.04 on Windows 11, driver CUDA 13.0
-- `torch 2.14.1+cu130`, Triton 3.8, `flash-linear-attention 0.5.2`, `transformers` with Qwen3.5 support, `peft`
-- Note: `torch._scaled_mm` also works on native Windows (`torch 2.11+cu130`, 2.02x on the same GEMM), but Triton is not available there, so the FLA-based patches need WSL/Linux.
-
-## Install
-
-The patches are plain Python files — all `*.py` files live at the repo root and import each other by name, so copy the folder next to your training script (or add it to `PYTHONPATH`) and import what you need. Tested versions are in `requirements.txt`; the only hard requirements are a Blackwell (or Hopper) GPU with FP8 support for `torch._scaled_mm`, and Triton/`flash-linear-attention` for the norm and conv patches (Linux or WSL2).
+It's quick, needs 1 GB of VRAM, and only `torch` and `triton`.
 
 ```bash
-pip install -r requirements.txt   # torch cu130 wheels: --index-url https://download.pytorch.org/whl/cu130
+git clone https://github.com/JEAWOO223/blackwell-fp8-lora && cd blackwell-fp8-lora
+pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
+pip install triton==3.8.0
+python demo.py
 ```
 
-## The three levers that worked
+This is what I get on an RTX 5070 Ti Laptop:
 
-### 1. FP8 frozen base weights — `fp8_linear.py`, `fp8_quant_kernel.py`
+```
+Forward, y = x @ W.T
+  bf16                                 3.435 ms    1.00x
+  FP8, plain PyTorch cast              1.652 ms    2.08x
+  FP8, our cast kernel                 1.165 ms    2.95x
 
-LoRA keeps the base weights frozen, so they can be quantized **once** to e4m3 with a tensor-wise scale and the original bf16 tensors freed. Activations are quantized per call by a small Triton kernel that fuses max-reduce → scale → cast (the stock eager path spent 447 ms/step on this; the fused kernel 75 ms). The forward is `torch._scaled_mm`; the backward computes only the input gradient (the weight is frozen, so no wgrad).
+Backward, dx = dy @ W
+  bf16                                 3.484 ms    1.00x
+  FP8, plain PyTorch cast              3.018 ms    1.15x
+  FP8, our cast kernel                 1.282 ms    2.72x
+```
+
+Look at the backward pass. The FP8 matmul alone gives you almost nothing there, because plain PyTorch spends the saved time on the cast. That is why the cast kernel exists.
+
+| Card | Works? |
+|---|---|
+| RTX 50 (Blackwell) | Yes. This is what I built it on |
+| RTX 40 (Ada) | Yes, tested on an RTX 4070 SUPER. Add two lines, see [RTX 40](#rtx-40) |
+| H100 and newer | Should work, I have never tried it |
+| RTX 30 and older | No, the card has no FP8 matmul |
+
+I run it on WSL2 and on Linux. I have not run it on Windows itself.
+
+## How it works
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/step-en-dark.svg"><img alt="One LoRA layer in one training step: x is cast to FP8, multiplied by the frozen FP8 weight, and the LoRA part is added at the end. The backward pass goes the same way in reverse." src="docs/step-en-light.svg"></picture>
+
+LoRA never changes the big weight W. So W can be turned into FP8 once and stay that way. Only x (and the gradient on the way back) has to be cast on every call, and that cast is the kernel I wrote. The small LoRA matrices stay in bf16, because those are the ones that learn.
+
+The last green box, the LoRA add, is optional and off by default. `torch.addmm` does nearly the same, see [below](#the-lora-add-and-a-one-line-version).
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/cast-en-dark.svg"><img alt="The cast kernel reads x twice: once for the maximum, once to scale, round and store. The lower half shows why RTX 40 rounds 6.2533 to 6.0 instead of 6.5." src="docs/cast-en-light.svg"></picture>
+
+Plain PyTorch does the cast with six kernels and three fp32 copies. This one reads x twice and writes once. For a whole training step that was 447 ms before and 75 ms after.
+
+## Use it in your training
+
+All files sit in the root and import each other by name. Copy the folder next to your script or add it to `PYTHONPATH`. Then:
 
 ```python
+import os
+os.environ["LEV_LORA_AUTOCAST"] = "1"   # patch 2 is off without this
+os.environ["LEV_FLA_NORM"] = "1"        # patch 3 is off without this. Both go before the imports
+
 from fp8_linear import convert_to_fp8
-n = convert_to_fp8(model, free_original=True, keep_wt8=False)   # returns the list of converted Linear layers
-```
-
-- `free_original=True` releases the bf16 weights right after conversion. Without it the conversion-time peak is the highest point of the whole run (+4.2 GB).
-- `keep_wt8=False` skips the transposed FP8 copy used by the backward and transposes on the fly instead: **−3.4 GB** VRAM for a negligible time cost. Default in our runs.
-- bf16 → FP8-only: 1,764 → ~2,300 tok/s.
-
-### 2. LoRA input autocast — `lora_autocast_patch.py`
-
-`peft`'s `lora.Linear` casts the input to the adapter dtype (fp32 masters) on **every** layer, so each LoRA branch ran in fp32 with a hidden copy. The patch disables that cast (`cast_input_dtype_enabled=False`) and wraps the forward in bf16 autocast, keeping the fp32 master weights for the optimizer.
-
-```python
 import lora_autocast_patch as LAP
-LAP.disable_input_cast(model)          # once
-with LAP.maybe_autocast():             # around the forward
-    logits = model(**batch)
+import fla_norm_patch as FNP
+
+# model: Qwen3.5 with LoRA attached by PEFT, base weights frozen
+print(FNP.apply(model))         # patch 3
+convert_to_fp8(model)           # patch 1
+LAP.disable_input_cast(model)   # patch 2
+
+with LAP.maybe_autocast():      # patch 2, around every forward
+    loss = model(**batch).loss
+loss.backward()
 ```
 
-- ~2,300 → 3,101 tok/s. Loss trajectory identical to within seed noise.
+| Patch | What it does | RTX 5070 Ti, with everything up to here on |
+|---|---|---|
+| none | | 1,764 tok/s |
+| 1. `fp8_linear.py` | Frozen weights in FP8, forward and backward. Frees the bf16 weights right away | about 2,300 |
+| 2. `lora_autocast_patch.py` | PEFT was casting the input to fp32 on every layer. This stops it. The master weights stay fp32 | 3,101 |
+| 3. `fla_norm_patch.py` | Swaps Qwen3.5's two norms for the Triton kernels in flash-linear-attention | about 3,600 |
 
-### 3. Fused RMSNorm from flash-linear-attention — `fla_norm_patch.py`
+`python example_train.py` runs exactly this on four layers of Qwen3.5-4B with random weights, so there is nothing to download. It needs everything in `requirements.txt`. On my RTX 5070 Ti Laptop:
 
-Qwen3.5 has two norms per layer (`Qwen3_5RMSNorm` and the gated `Qwen3_5RMSNormGated` inside Gated DeltaNet). Both are replaced by FLA's Triton kernels (`fla.modules.RMSNorm`, `FusedRMSNormGated(activation="swish")`), with the `1 + w` weight convention handled in fp32.
+```
+               ms per step   speed  peak GB   loss, first and last step
+bf16                   427   1.00x     2.84   10.8557  10.8791
+with patches           202   2.11x     2.83   10.8607  10.8791
+```
+
+**Other models.** I only ran Qwen3.5-4B. Patch 1 goes by layer names (`FP8_TARGETS` in `fp8_linear.py`) and patch 2 by PEFT's LoRA layers, so I expect other models to need only small edits. Patch 3 is for Qwen3.5 only.
+
+**Tight on VRAM?** `convert_to_fp8(model, keep_wt8=False)` saves another 3.4 GB and costs about 7% speed.
+
+**Changing sequence lengths?** Read this if you use any Triton kernel. Those norm kernels re-tune themselves every time the number of rows changes, and each time costs you nine seconds. `pin_autotune_keys()` in patch 3 turns it off. Before I found it, the average step was slower than with no kernel at all.
+
+## RTX 40
+
+On RTX 40 with Triton 3.8 or older, casting fp32 to FP8 goes through a chopped fp16 value first, so some numbers land one step off. That is the second picture above. `fp8_exact_quant.py` rounds once and gives exactly the same bits as PyTorch. To use it:
 
 ```python
-import fla_norm_patch as FNP
-print(FNP.apply(model))                # swaps the modules, pins the autotune keys
+import fp8_linear, fp8_exact_quant
+fp8_linear.quant_tensorwise = fp8_exact_quant.quant_tensorwise
 ```
 
-- 3,101 → 3,517–3,605 tok/s. GPU kernel time per step 1,239 → 923 ms.
-- **Trap (read this before using any Triton kernel on variable-length batches):** FLA's norm kernels autotune with `key=[..., 'NB', ...]` where `NB` is the number of row blocks. Every new sequence length re-benchmarks 6–9 configs → 9-second spikes that made the *average* step slower than before the swap. `fla_norm_patch.pin_autotune_keys()` removes `'NB'` from the `Autotuner.keys` list (unwrapping the `Heuristics` wrapper first), after which the kernel tunes once. Spikes gone, 1,359 → 1,094 ms/step. `fla_autotune_inspect.py` shows how to find the autotuner objects.
-
-### Minor: causal conv1d via FLA — `fla_conv_patch.py`
-
-Routes Qwen3.5's `causal_conv1d_fn` to FLA's Triton kernel. ~1% — included because it is free.
-
-## What did not help (all measured, same card, same config)
-
-| Idea | Result | Why |
+| RTX 4070 SUPER, Triton 3.8.0 | plain `.to(fp8)` | `fp8_exact_quant.py` |
 |---|---|---|
-| Bigger batch (12, 16) to dilute launch overhead | tok/s flat at ~3,600 | Idle time grows with batch — it is not a fixed per-step launch cost |
-| Partial gradient checkpointing (recompute off for the last 8 layers) | −2.6% step time for +5 GB peak | Not worth the VRAM on 16 GB |
-| `add(alpha)` LoRA epilogue (`lora_epilogue_patch.py`) | 0 | Bit-identical, no fewer kernels in practice |
-| FLA fused SwiGLU (`swiglu_patch.py`) | −2.3% alone; **quality gate failed** combined with other patches | Dropped |
-| Fused LoRA epilogue Triton kernel `out = base + s·(xA)Bᵀ` (`fused_lora_epilogue.py`) | GPU kernel time −75 ms/step (−8%), **wall-clock 0** | The step is not GPU-bound; kept as code, off by default |
-| MXFP8 block scaling | same TFLOPS as tensor-wise on these shapes, relative error 0.042 vs 0.038 | No reason to switch on sm_120 for this workload |
+| Every finite bf16 value, 1,000,502 cells: wrong | 648 | **0** |
+| Random 4096 x 2560 tensor: wrong | 112,763 (1.08%) | **0** |
+| Time for that tensor | 0.028 ms | 0.031 ms |
 
-Remaining idle is ~27% of the step and scales with batch size, so CUDA Graphs will not obviously fix it. Next lever is a trace-timeline look at the gaps between kernels (memcpy / sync / CPU-side collation).
+Honestly, I don't expect one step off on 1% of the values to ruin a training run. Use it when you want the same bits on every card. Triton 3.9.0 fixed it too ([#11924](https://github.com/triton-lang/triton/pull/11924)), but torch 2.14 is tied to Triton 3.8, so people on 2.14 still have it. `python test_exact.py` tells you if yours does.
 
-## Two traps worth knowing on this setup
+I left out RTX 40 speed. My card does not run at stock settings, so the numbers would not match yours.
 
-1. **WSL2 CUDA does not OOM at 16 GB.** Allocations past physical VRAM succeed and page to host RAM through the Windows driver (WDDM). The symptom is a 2–3x slower step with high variance, not an error, and `nvidia-smi` cannot show the spilled part. We saw `torch.cuda.memory_reserved()` report 18.7 and 22.7 GB on a 16 GB card. Keep the peak under ~14 GB and treat a sudden slowdown as the OOM signal. (A full checkpointing-off run that needed 28.5 GB *did* OOM — the spill has a ceiling.)
-2. **Host memory starvation in WSL2.** With the default WSL memory cap the Windows side was squeezed and a batch-12 run hit 9 s/step. `.wslconfig` with `[wsl2] memory=10GB` and `[experimental] autoMemoryReclaim=gradual` fixed it (the Windows host needs its own RAM for the paged GPU memory above).
+## The LoRA add, and a one-line version
 
-## Tools
+`fused_lora_epilogue.py` does `base + s * (xA) @ B.T` in one kernel. The kernel is not derived from anyone's code. Call it a mutation: I made it on my own in October and found the relatives later. [Liger-Kernel #1640](https://github.com/linkedin/Liger-Kernel/pull/1640) has nearly the same formula, and Triton's own matmul can do it too.
 
-- `vram_probe.py` — per-step timing, peak / reserved VRAM, allocator retry counters, OOM-as-a-result; env toggles for every patch (`LEV_FP8`, `LEV_FP8_WT8`, `LEV_LORA_AUTOCAST`, `LEV_FLA_NORM`, `LEV_BATCH`, `LEV_GC_SKIP`, ...). Written against the `lev` training loop; adapt the model/data loading for your own.
-- `profile_regions.py` — module-region attribution of GPU time from a `torch.profiler` chrome trace, including Triton kernels (correlated via `cuLaunchKernel`). Uses `with record_function(...)` wrapping instead of hooks because non-reentrant checkpointing skips post-hooks during recomputation.
-- `test_fla_norm.py`, `test_*.py` — numerical checks (bit-identity or ulp-level) for each patch, plus micro-benchmarks.
+Then I measured it against plain `torch.addmm`:
 
-## Related work (how this differs)
+```
+LoRA add, base + s * (xA) @ B.T
+  mul, matmul, add (what PEFT does)    0.885 ms    1.00x
+  torch.addmm                          0.325 ms    2.72x
+  torch.addmm_ (in place)              0.324 ms    2.73x
+  our fused kernel                     0.320 ms    2.77x
+```
 
-- [Unsloth `load_in_fp8`](https://unsloth.ai/docs/new/fp8-reinforcement-learning) — FP8 frozen base + bf16 LoRA, scales from TorchAO/FBGEMM, backward through bf16 dequantization, aimed at RL with a shared vLLM copy of the weights. This repo uses `torch._scaled_mm` with a tensor-wise scale and no extra dependency, keeps no transposed FP8 copy, and runs the backward input-gradient GEMM in FP8 as well (`dy` quantized to e5m2 by default, `dx = dy · W` through `_scaled_mm`).
-- [FALQON (NeurIPS 2025)](https://arxiv.org/abs/2510.24061) — merges LoRA into an FP8 backbone; LLaMA, patched torchao.
-- torchao `Float8Linear` as used by flame / axolotl / NeMo — full-parameter training, H100-class GPUs; on sm_120 row-wise FP8 GEMM fails while tensor-wise works, which matches what we measured.
-- We did not find a public FP8-frozen-base LoRA setup for a Gated DeltaNet hybrid on consumer Blackwell; that gap is why the numbers above are here.
+So use `torch.addmm(base, xA, B.T, alpha=s)`. One line gets you almost all of it. I'm leaving the kernel here as a record.
 
-## Caveats
+## What did not work
 
-- One card, one model family, one task (soft-label distillation for a yes/no judge). Your mileage will vary with shapes and sequence lengths.
-- The patches target class names from `transformers`' Qwen3.5 implementation and `peft`'s `lora.Linear`; other architectures need the norm/attention names adjusted.
-- Quality was gated on a 1,260-pair held-out set with same-seed A/B against bf16; it is not a benchmark-suite claim.
+| Tried | Result |
+|---|---|
+| Bigger batch (12, 16) | No change, about 3,600 tok/s |
+| MXFP8 instead of FP8 | Same speed on these shapes |
+| Fused SwiGLU (`swiglu_patch.py`) | 2.3% faster, but it failed my quality check together with the others |
+| `torch.add(alpha=s)` for the LoRA add (`lora_epilogue_patch.py`) | 0% |
+| Fused LoRA add, whole step on the 16 GB card | 0%. The GPU was idle about 15% of the time then, and that ate the gain |
+| No recompute for the last 4 layers (`LEV_GC_SKIP=4`) | 4% faster. On a 12 GB card with twice the data it spilled and got 27% slower |
 
-## License
+## Two traps on WSL2
 
-MIT — see `LICENSE`.
+**It does not run out of memory, it just gets slow.** Go past the card's memory and Windows quietly moves it to system RAM. No error. It starts at about 78 to 80% of VRAM: around 9.5 GB on a 12 GB card, 13 GB on a 16 GB card. One of my steps went from 2 seconds to 41. If training suddenly slows down, that is your out-of-memory error.
+
+**Windows needs RAM too.** With the default WSL limit one run dropped to 9 seconds per step. `memory=10GB` under `[wsl2]` and `autoMemoryReclaim=gradual` under `[experimental]` in `.wslconfig` fixed it.
+
+## What I corrected
+
+I wrote some things too early in October. Fixed on 2026-12-30:
+
+- The old README did not say that patches 2 and 3 need an environment variable. If you followed it, patch 2 stopped with a dtype error and patch 3 did nothing. The code above runs as it is.
+- "About 27% of the step is GPU idle" was old. With this setup I measured 4.4% on the 12 GB laptop card.
+- "`keep_wt8=False` costs nothing" was wrong. It costs 6.8% (897 to 958 ms per step).
+- "Stay under 14 GB" was only right for 16 GB cards. See the first trap.
+- Two files follow a function from PEFT and I had not said so. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Files
+
+| File | What |
+|---|---|
+| `fp8_linear.py` | FP8 frozen linear layer, forward and backward |
+| `fp8_quant_kernel.py` | the cast kernel used in the runs above |
+| `fp8_exact_quant.py` | same job, same bits on every card |
+| `lora_autocast_patch.py`, `fla_norm_patch.py`, `fla_conv_patch.py` | the other patches. The conv one is worth about 1% |
+| `fused_lora_epilogue.py`, `lora_epilogue_patch.py`, `swiglu_patch.py` | tried, off by default |
+| `demo.py`, `example_train.py`, `test_*.py` | check it yourself |
+| `vram_probe.py`, `profile_regions.py`, `fla_autotune_inspect.py` | my measuring tools. The first two expect my own training loop, so read them, don't run them |
+| `docs/` | pictures, the script that draws them, and one step profile as JSON |
+
+Comments in the older files are in Korean.
+
+## Good to know
+
+- One person, a few cards, one model family, one task. Your numbers will be different.
+- I checked quality on 1,260 held-out pairs against bf16 with the same seed. The difference was the size of changing the seed.
+- Others worth a look: [Unsloth](https://unsloth.ai/docs/new/fp8-reinforcement-learning) (FP8 base with bf16 backward), [FALQON](https://arxiv.org/abs/2510.24061) (LoRA merged into an FP8 model), torchao `Float8Linear` (full training).
+
+Found a mistake or have numbers from another card? Open an issue.
+
+## Credit and license
+
+Made by **Woojea ([JEAWOO223](https://github.com/JEAWOO223))** with **Theseus** (AI).
+
+[MIT](LICENSE). Use it for anything, just keep my name in the file. The few parts that follow other projects are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). To cite it, use "Cite this repository" on the right.

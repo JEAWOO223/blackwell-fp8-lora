@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Woojea (JEAWOO223)
+# Made with Theseus. https://github.com/JEAWOO223/blackwell-fp8-lora
 """LoRA 분기를 bf16 으로 — fp32 마스터 가중치는 그대로, 활성화만 bf16 (RTX 5070 Ti · WSL2 · 2026-10-17).
 
 왜: PEFT get_peft_model 기본(autocast_adapter_dtype=True)이 bf16 기반 모델의 LoRA A/B 를 fp32 로 올린다. lev 학습 루프엔 autocast 가 없어
@@ -44,13 +47,13 @@ def autocast_wrap(fn):
 def apply(model: torch.nn.Module, loop_module) -> str:
     """distill.py 가 부른다: 모델의 LoRA 입력 캐스트 끄기 + loop.candidate_logits 를 autocast 로 교체."""
     if not ENABLED:
-        return "LoRA autocast 패치 꺼짐(LEV_LORA_AUTOCAST=1 로 켠다)"
+        return "LoRA autocast patch OFF, nothing changed. Set LEV_LORA_AUTOCAST=1 before importing this file"
     n = disable_input_cast(model)
     if not getattr(loop_module.candidate_logits, "_lev_autocast", False):
         w = autocast_wrap(loop_module.candidate_logits)
         w._lev_autocast = True
         loop_module.candidate_logits = w
-    return f"LoRA autocast 패치 — 입력 캐스트 끈 LoRA 층 {n} · candidate_logits 를 bf16 autocast 로"
+    return f"LoRA autocast patch on: input cast off in {n} LoRA layers, candidate_logits runs under bf16 autocast"
 
 
 @contextlib.contextmanager

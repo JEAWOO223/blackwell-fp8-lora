@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 742" width="1240" height="742" role="img" aria-label="Forward, Backward">
+<rect width="1240" height="742" fill="#0d1117"/>
+<text x="30" y="42" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="24" fill="#e6edf3" text-anchor="start" font-weight="600">Forward</text>
+<text x="1185.2" y="40" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#9198a1" text-anchor="start">data</text>
+<rect x="1160.2" y="26" width="17" height="17" rx="4" fill="#161b22" stroke="#6e7681" stroke-width="2"/>
+<text x="963.0000000000001" y="40" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#9198a1" text-anchor="start">LoRA, trained in bf16</text>
+<rect x="938.0000000000001" y="26" width="17" height="17" rx="4" fill="#271c3f" stroke="#a371f7" stroke-width="2"/>
+<text x="831.0000000000001" y="40" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#9198a1" text-anchor="start">cuBLAS FP8</text>
+<rect x="806.0000000000001" y="26" width="17" height="17" rx="4" fill="#0c2d4a" stroke="#58a6ff" stroke-width="2"/>
+<text x="633.4000000000001" y="40" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#9198a1" text-anchor="start">our Triton kernels</text>
+<rect x="608.4000000000001" y="26" width="17" height="17" rx="4" fill="#12261e" stroke="#3fb950" stroke-width="2"/>
+<path d="M160 126L221 126" fill="none" stroke="#9198a1" stroke-width="2.5"/>
+<circle cx="160" cy="126" r="5" fill="#0d1117" stroke="#9198a1" stroke-width="2.5"/>
+<path d="M230 126L218 133L218 119Z" fill="#9198a1"/>
+<path d="M460 126L521 126" fill="none" stroke="#3fb950" stroke-width="2.5"/>
+<circle cx="460" cy="126" r="5" fill="#0d1117" stroke="#3fb950" stroke-width="2.5"/>
+<path d="M530 126L518 133L518 119Z" fill="#3fb950"/>
+<text x="494" y="113" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="15" fill="#9198a1" text-anchor="middle">e4m3</text>
+<path d="M760 126L821 126" fill="none" stroke="#9198a1" stroke-width="2.5"/>
+<circle cx="760" cy="126" r="5" fill="#0d1117" stroke="#9198a1" stroke-width="2.5"/>
+<path d="M830 126L818 133L818 119Z" fill="#9198a1"/>
+<text x="794" y="113" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="15" fill="#9198a1" text-anchor="middle">base</text>
+<path d="M1070 126L1121 126" fill="none" stroke="#9198a1" stroke-width="2.5"/>
+<circle cx="1070" cy="126" r="5" fill="#0d1117" stroke="#9198a1" stroke-width="2.5"/>
+<path d="M1130 126L1118 133L1118 119Z" fill="#9198a1"/>
+<path d="M95 168L95 258Q95 270 107 270L221 270" fill="none" stroke="#9198a1" stroke-width="2.5"/>
+<circle cx="95" cy="168" r="5" fill="#0d1117" stroke="#9198a1" stroke-width="2.5"/>
+<path d="M230 270L218 277L218 263Z" fill="#9198a1"/>
+<path d="M460 270L888 270Q900 270 900 258L900 195" fill="none" stroke="#a371f7" stroke-width="2.5"/>
+<circle cx="460" cy="270" r="5" fill="#0d1117" stroke="#a371f7" stroke-width="2.5"/>
+<path d="M900 186L893 198L907 198Z" fill="#a371f7"/>
+<text x="700" y="260" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#9198a1" text-anchor="middle">xA</text>
+<path d="M760 352L998 352Q1010 352 1010 340L1010 195" fill="none" stroke="#a371f7" stroke-width="2.5"/>
+<circle cx="760" cy="352" r="5" fill="#0d1117" stroke="#a371f7" stroke-width="2.5"/>
+<path d="M1010 186L1003 198L1017 198Z" fill="#a371f7"/>
+<text x="880" y="342" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#9198a1" text-anchor="middle">B</text>
+<rect x="30" y="84" width="130" height="84" rx="9" fill="#161b22" stroke="#6e7681" stroke-width="2"/>
+<text x="95.0" y="119.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#e6edf3" text-anchor="middle" font-weight="600">x</text>
+<text x="95.0" y="144.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#e6edf3" text-anchor="middle">bf16</text>
+<rect x="230" y="66" width="230" height="120" rx="9" fill="#12261e" stroke="#3fb950" stroke-width="2"/>
+<text x="345.0" y="107.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#3fb950" text-anchor="middle" font-weight="600">FP8 cast</text>
+<text x="345.0" y="132.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#e6edf3" text-anchor="middle">max → scale → round</text>
+<text x="345.0" y="157.0" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="14" fill="#9198a1" text-anchor="middle">fp8_quant_kernel.py</text>
+<rect x="530" y="66" width="230" height="120" rx="9" fill="#0c2d4a" stroke="#58a6ff" stroke-width="2"/>
+<text x="645.0" y="107.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#58a6ff" text-anchor="middle" font-weight="600">FP8 matmul</text>
+<text x="645.0" y="132.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#e6edf3" text-anchor="middle">× Wᵀ (frozen, e4m3)</text>
+<text x="645.0" y="157.0" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="14" fill="#9198a1" text-anchor="middle">torch._scaled_mm</text>
+<rect x="830" y="66" width="240" height="120" rx="9" fill="#12261e" stroke="#3fb950" stroke-width="2"/>
+<text x="950.0" y="107.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#3fb950" text-anchor="middle" font-weight="600">LoRA add</text>
+<text x="950.0" y="132.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#e6edf3" text-anchor="middle">base + s · (xA)Bᵀ</text>
+<text x="950.0" y="157.0" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="14" fill="#9198a1" text-anchor="middle">fused_lora_epilogue.py</text>
+<rect x="1130" y="84" width="90" height="84" rx="9" fill="#161b22" stroke="#6e7681" stroke-width="2"/>
+<text x="1175.0" y="119.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#e6edf3" text-anchor="middle" font-weight="600">out</text>
+<text x="1175.0" y="144.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#e6edf3" text-anchor="middle">bf16</text>
+<rect x="230" y="228" width="230" height="84" rx="9" fill="#271c3f" stroke="#a371f7" stroke-width="2"/>
+<text x="345.0" y="263.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#a371f7" text-anchor="middle" font-weight="600">lora_A</text>
+<text x="345.0" y="288.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#e6edf3" text-anchor="middle">dropout, M×K → M×r</text>
+<rect x="530" y="310" width="230" height="84" rx="9" fill="#271c3f" stroke="#a371f7" stroke-width="2"/>
+<text x="645.0" y="345.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#a371f7" text-anchor="middle" font-weight="600">lora_B</text>
+<text x="645.0" y="370.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#e6edf3" text-anchor="middle">N×r</text>
+<text x="30" y="452" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="24" fill="#e6edf3" text-anchor="start" font-weight="600">Backward</text>
+<path d="M1130 536L1079 536" fill="none" stroke="#9198a1" stroke-width="2.5"/>
+<circle cx="1130" cy="536" r="5" fill="#0d1117" stroke="#9198a1" stroke-width="2.5"/>
+<path d="M1070 536L1082 529L1082 543Z" fill="#9198a1"/>
+<path d="M830 536L769 536" fill="none" stroke="#3fb950" stroke-width="2.5"/>
+<circle cx="830" cy="536" r="5" fill="#0d1117" stroke="#3fb950" stroke-width="2.5"/>
+<path d="M760 536L772 529L772 543Z" fill="#3fb950"/>
+<text x="796" y="523" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="15" fill="#9198a1" text-anchor="middle">e5m2</text>
+<path d="M530 536L371 536" fill="none" stroke="#9198a1" stroke-width="2.5"/>
+<circle cx="530" cy="536" r="5" fill="#0d1117" stroke="#9198a1" stroke-width="2.5"/>
+<path d="M362 536L374 529L374 543Z" fill="#9198a1"/>
+<path d="M328 536L169 536" fill="none" stroke="#9198a1" stroke-width="2.5"/>
+<circle cx="328" cy="536" r="5" fill="#0d1117" stroke="#9198a1" stroke-width="2.5"/>
+<path d="M160 536L172 529L172 543Z" fill="#9198a1"/>
+<path d="M1175 578L1175 666Q1175 678 1163 678L769 678" fill="none" stroke="#9198a1" stroke-width="2.5"/>
+<circle cx="1175" cy="578" r="5" fill="#0d1117" stroke="#9198a1" stroke-width="2.5"/>
+<path d="M760 678L772 671L772 685Z" fill="#9198a1"/>
+<path d="M530 678L357 678Q345 678 345 666L345 562" fill="none" stroke="#a371f7" stroke-width="2.5"/>
+<circle cx="530" cy="678" r="5" fill="#0d1117" stroke="#a371f7" stroke-width="2.5"/>
+<path d="M345 553L338 565L352 565Z" fill="#a371f7"/>
+<circle cx="345" cy="536" r="17" fill="#0d1117" stroke="#9198a1" stroke-width="2.5"/>
+<text x="345" y="544" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="24" fill="#e6edf3" text-anchor="middle" font-weight="600">+</text>
+<rect x="1130" y="494" width="90" height="84" rx="9" fill="#161b22" stroke="#6e7681" stroke-width="2"/>
+<text x="1175.0" y="529.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#e6edf3" text-anchor="middle" font-weight="600">d out</text>
+<text x="1175.0" y="554.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#e6edf3" text-anchor="middle">bf16</text>
+<rect x="830" y="476" width="240" height="120" rx="9" fill="#12261e" stroke="#3fb950" stroke-width="2"/>
+<text x="950.0" y="517.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#3fb950" text-anchor="middle" font-weight="600">FP8 cast</text>
+<text x="950.0" y="542.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#e6edf3" text-anchor="middle">same kernel, e5m2</text>
+<text x="950.0" y="567.0" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="14" fill="#9198a1" text-anchor="middle">fp8_quant_kernel.py</text>
+<rect x="530" y="476" width="230" height="120" rx="9" fill="#0c2d4a" stroke="#58a6ff" stroke-width="2"/>
+<text x="645.0" y="517.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#58a6ff" text-anchor="middle" font-weight="600">FP8 matmul</text>
+<text x="645.0" y="542.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#e6edf3" text-anchor="middle">× W (frozen, e4m3)</text>
+<text x="645.0" y="567.0" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="14" fill="#9198a1" text-anchor="middle">torch._scaled_mm</text>
+<rect x="530" y="636" width="230" height="84" rx="9" fill="#271c3f" stroke="#a371f7" stroke-width="2"/>
+<text x="645.0" y="671.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#a371f7" text-anchor="middle" font-weight="600">LoRA gradients</text>
+<text x="645.0" y="696.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#e6edf3" text-anchor="middle">dA, dB → optimizer</text>
+<rect x="30" y="494" width="130" height="84" rx="9" fill="#161b22" stroke="#6e7681" stroke-width="2"/>
+<text x="95.0" y="529.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#e6edf3" text-anchor="middle" font-weight="600">dx</text>
+<text x="95.0" y="554.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#e6edf3" text-anchor="middle">bf16</text>
+</svg>

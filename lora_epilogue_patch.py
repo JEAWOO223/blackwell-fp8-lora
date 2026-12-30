@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MIT AND Apache-2.0
+# Copyright (c) 2026 Woojea (JEAWOO223)
+# The forward() in apply() follows peft 0.21.2, changed. Copyright 2023-present the HuggingFace Inc. team. See THIRD_PARTY_NOTICES.md
+# Made with Theseus. https://github.com/JEAWOO223/blackwell-fp8-lora
 """LoRA 에필로그 한 패스 — PEFT lora.Linear.forward 의 `result + lora_B(lora_A(dropout(x))) * scaling` 를 `torch.add(result, lora, alpha=scaling)` 로
 (RTX 5070 Ti · WSL2 · 2026-10-17 · 영역 프로파일에서 LoRA 에필로그 fwd 68 ms + 재계산 66 ms 중 [M,N] 곱 패스가 그 일부).
 
@@ -17,11 +21,11 @@ ENABLED = os.environ.get("LEV_LORA_ADD", "0") == "1"
 
 def apply() -> str:
     if not ENABLED:
-        return "LoRA 에필로그 패치 꺼짐(LEV_LORA_ADD=1 로 켠다)"
+        return "LoRA add patch OFF, nothing changed. Set LEV_LORA_ADD=1 before importing this file"
     from peft.tuners.lora import layer as L
 
     if getattr(L.Linear.forward, "_lev_add_alpha", False):
-        return "LoRA 에필로그 패치 — 이미 적용"
+        return "LoRA add patch: already on"
     orig = L.Linear.forward
 
     def forward(self, x: torch.Tensor, *args, **kwargs) -> torch.Tensor:
@@ -43,4 +47,4 @@ def apply() -> str:
 
     forward._lev_add_alpha = True  # type: ignore[attr-defined]
     L.Linear.forward = forward
-    return "LoRA 에필로그 패치 — peft lora.Linear.forward: result + lora*scaling → torch.add(alpha) 한 패스"
+    return "LoRA add patch on: result + lora * scaling is now one torch.add(alpha=scaling)"

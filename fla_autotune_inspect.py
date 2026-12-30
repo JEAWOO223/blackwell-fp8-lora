@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Woojea (JEAWOO223)
+# Made with Theseus. https://github.com/JEAWOO223/blackwell-fp8-lora
 """FLA norm 커널의 Triton Autotuner 객체 구조 — 'NB' 키를 떼어 낼 자리 찾기 (읽기 전용)."""
 import fla.modules.fused_norm_gate as G
 import fla.modules.layernorm as L

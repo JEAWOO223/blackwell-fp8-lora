@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: MIT AND Apache-2.0
+# Copyright (c) 2026 Woojea (JEAWOO223)
+# The forward() in apply() follows peft 0.21.2, changed. Copyright 2023-present the HuggingFace Inc. team. See THIRD_PARTY_NOTICES.md
+# Made with Theseus. https://github.com/JEAWOO223/blackwell-fp8-lora
 """LoRA 에필로그 융합 커널(1단) — base[M,N](FP8 GEMM 산출 · bf16) + s · (xA[M,R] @ Bᵀ[R,N]) 를 Triton 한 커널로
 (RTX 5070 Ti · WSL2 · 2026-10-17 · '뇌 주름' = 융합으로 [M,N] 왕복을 줄인다).
 
@@ -90,13 +94,13 @@ def fused_ok(result: torch.Tensor, xa: torch.Tensor, r: int) -> bool:
 def apply() -> str:
     """PEFT lora.Linear.forward 를 바꾼다(vanilla LoRA 경로만 · 나머지는 원본으로)."""
     if not ENABLED:
-        return "LoRA 융합 에필로그 꺼짐(LEV_LORA_FUSED=1 로 켠다)"
+        return "fused LoRA add OFF, nothing changed. Set LEV_LORA_FUSED=1 before importing this file"
     if os.environ.get("LEV_LORA_ADD", "0") == "1":
-        raise RuntimeError("LEV_LORA_FUSED 와 LEV_LORA_ADD 는 같은 forward 를 바꾼다 — 하나만 켤 것")
+        raise RuntimeError("LEV_LORA_FUSED and LEV_LORA_ADD replace the same forward. Turn on only one")
     from peft.tuners.lora import layer as L
 
     if getattr(L.Linear.forward, "_lev_fused", False):
-        return "LoRA 융합 에필로그 — 이미 적용"
+        return "fused LoRA add: already on"
     orig = L.Linear.forward
 
     def forward(self, x: torch.Tensor, *args, **kwargs) -> torch.Tensor:
@@ -123,4 +127,4 @@ def apply() -> str:
 
     forward._lev_fused = True  # type: ignore[attr-defined]
     L.Linear.forward = forward
-    return "LoRA 융합 에필로그 — peft lora.Linear.forward: base + s·xA·Bᵀ 를 Triton 한 커널([M,N] 5회 → 2회 왕복)"
+    return "fused LoRA add on: base + s * (xA) @ B.T runs in one Triton kernel"

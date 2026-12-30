@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Woojea (JEAWOO223)
+# Made with Theseus. https://github.com/JEAWOO223/blackwell-fp8-lora
 """남은 elementwise 의 출처 — 모듈 '영역'별 GPU 시간 (WSL · torch 2.14 는 key_averages().stack 이 비어 호출 자리 귀속이 안 된다 → 대체).
 
 방법: 모듈 클래스명이 정규식에 맞는 모듈(+ PEFT LoRA 층)의 forward 를 `with torch.profiler.record_function("R:<클래스>")` 로 감싼다.
@@ -5,7 +8,7 @@
   (autograd::engine::evaluate_function: XBackward0) 로 묶는다.  chrome trace 를 파싱해 커널(cat kernel)의 시간을 External id 로
   CPU 연산(cat cpu_op)에 붙이고, 그 연산을 같은 스레드에서 감싸는 가장 안쪽 영역(user_annotation)에 귀속한다.
 설정: profile_attrib.py 와 같다(FP8 기본 · env LEV_FP8 · LEV_LORA_AUTOCAST · LEV_BATCH) · 워밍업 3 · 측정 1스텝(trace 크기).
-산출: stdout 표 + bench/2026-10-16/profile_regions_{tag}.json
+산출: stdout 표 + profile_regions_{tag}.json
 """
 from __future__ import annotations
 
@@ -20,7 +23,7 @@ from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-ROOT = Path(os.environ.get("LEV_ROOT", "/mnt/d/local_ai/lev"))
+ROOT = Path(os.environ.get("LEV_ROOT", "."))
 REGION_RE = re.compile(r"RMSNorm|Norm|MLP|Attention|DeltaNet|GatedDelta|LinearAttn|lora|Lora|FP8FrozenLinear|Embedding|Rotary|Conv|Head|head", re.I)
 
 
@@ -248,7 +251,7 @@ def main() -> int:
     print(f"\n== elementwise 류 영역별 (합 {sum(ew.values()):.0f} ms · 상위 20) ==")
     for k, v in sorted(ew.items(), key=lambda kv: -kv[1])[:20]:
         print(f"  {v:7.1f}  {k}")
-    out = f"/mnt/d/local_ai/bench/2026-10-16/profile_regions_{tag}.json"
+    out = f"profile_regions_{tag}.json"
     json.dump({"wall_ms": wall * 1000, "kernel_ms": total, "tokens": toks, "by_region": dict(sorted(by_region.items(), key=lambda kv: -kv[1])),
                "by_op_region": [[op, k, v] for (op, k), v in sorted(by_op_region.items(), key=lambda kv: -kv[1])[:200]],
                "elementwise_by_region": dict(sorted(ew.items(), key=lambda kv: -kv[1])), "bwd_nodes": dict(sorted(by_bwd.items(), key=lambda kv: -kv[1]))},

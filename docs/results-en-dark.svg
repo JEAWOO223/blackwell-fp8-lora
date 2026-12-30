@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 400" width="1240" height="400" role="img" aria-label="One full training run on an RTX 5070 Ti">
+<rect width="1240" height="400" fill="#0d1117"/>
+<text x="30" y="42" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="24" fill="#e6edf3" text-anchor="start" font-weight="600">One full training run on an RTX 5070 Ti</text>
+<rect x="1035" y="27" width="16" height="16" rx="4" fill="#6e7681"/>
+<text x="1059" y="41" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="17" fill="#9198a1" text-anchor="start">bf16</text>
+<rect x="1130" y="27" width="16" height="16" rx="4" fill="#3fb950"/>
+<text x="1154" y="41" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="17" fill="#9198a1" text-anchor="start">FP8</text>
+<path d="M250 74V356" stroke="#9198a1" stroke-width="1" opacity="1"/>
+<text x="250" y="380" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="15" fill="#9198a1" text-anchor="middle">0 min</text>
+<path d="M560 74V356" stroke="#9198a1" stroke-width="1" opacity="0.35"/>
+<text x="560" y="380" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="15" fill="#9198a1" text-anchor="middle">5 min</text>
+<path d="M870 74V356" stroke="#9198a1" stroke-width="1" opacity="0.35"/>
+<text x="870" y="380" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="15" fill="#9198a1" text-anchor="middle">10 min</text>
+<text x="232" y="121" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="18" fill="#e6edf3" text-anchor="end">Fold A</text>
+<path d="M250 90H960.0a4 4 0 0 1 4 4V110a4 4 0 0 1 -4 4H250Z" fill="#6e7681"/>
+<text x="976.0" y="108" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="18" fill="#e6edf3" text-anchor="start">11:31</text>
+<path d="M250 116H586.0a4 4 0 0 1 4 4V136a4 4 0 0 1 -4 4H250Z" fill="#3fb950"/>
+<text x="602.0" y="134" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="18" fill="#e6edf3" text-anchor="start" font-weight="600">5:29</text>
+<text x="660.0" y="134" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="18" fill="#9198a1" text-anchor="start">2.1x faster</text>
+<text x="232" y="211" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="18" fill="#e6edf3" text-anchor="end">Fold B</text>
+<path d="M250 180H1003.4a4 4 0 0 1 4 4V200a4 4 0 0 1 -4 4H250Z" fill="#6e7681"/>
+<text x="1019.4" y="198" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="18" fill="#e6edf3" text-anchor="start">12:13</text>
+<path d="M250 206H590.1a4 4 0 0 1 4 4V226a4 4 0 0 1 -4 4H250Z" fill="#3fb950"/>
+<text x="606.1" y="224" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="18" fill="#e6edf3" text-anchor="start" font-weight="600">5:33</text>
+<text x="664.1" y="224" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="18" fill="#9198a1" text-anchor="start">2.2x faster</text>
+<text x="232" y="301" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="18" fill="#e6edf3" text-anchor="end">Fold A, second seed</text>
+<path d="M250 270H975.5a4 4 0 0 1 4 4V290a4 4 0 0 1 -4 4H250Z" fill="#6e7681"/>
+<text x="991.5" y="288" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="18" fill="#e6edf3" text-anchor="start">11:46</text>
+<path d="M250 296H549.8a4 4 0 0 1 4 4V316a4 4 0 0 1 -4 4H250Z" fill="#3fb950"/>
+<text x="565.8" y="314" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="18" fill="#e6edf3" text-anchor="start" font-weight="600">4:54</text>
+<text x="623.8" y="314" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="18" fill="#9198a1" text-anchor="start">2.4x faster</text>
+</svg>

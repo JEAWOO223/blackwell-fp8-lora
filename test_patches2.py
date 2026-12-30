@@ -1,6 +1,10 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Woojea (JEAWOO223)
+# Made with Theseus. https://github.com/JEAWOO223/blackwell-fp8-lora
 """lora_epilogue_patch · swiglu_patch 수치 대조 (WSL · 작은 텐서 · 수 초) — y 와 dx 의 최대 차를 bf16 ulp 와 견준다."""
 from __future__ import annotations
 
+import math
 import os
 
 import torch
@@ -9,6 +13,12 @@ os.environ["LEV_LORA_ADD"] = "1"
 os.environ["LEV_SWIGLU"] = "1"
 import lora_epilogue_patch as LEP  # noqa: E402
 import swiglu_patch as SWP  # noqa: E402
+
+
+def steps(diff, top):
+    """How many bf16 steps `diff` is, counted at the largest value."""
+    return diff / 2.0 ** (math.floor(math.log2(top)) - 7)
+
 
 torch.manual_seed(0)
 dev = "cuda"
@@ -68,8 +78,10 @@ for ac in (False, True):
     rows.append((f"LoRA add(alpha) dx autocast={ac}", (x1.grad - x2.grad).abs().max().item(), x1.grad.abs().max().item()))
     delattr(L.Linear.forward, "_lev_add_alpha") if hasattr(L.Linear.forward, "_lev_add_alpha") else None
     L.Linear.forward = orig
-print("\n| 항목 | max|Δ| | max|값| |")
+print("\n| what | max|Δ| | max|value| |")
 print("|---|---|---|")
 for a, b, c in rows:
     print(f"| {a} | {b:.4g} | {c:.3g} |")
-print("bf16 간격: |값|≈2~4 에서 0.0156 · 8~16 에서 0.0625 · 32~64 에서 0.25 — Δ 가 그 1~2배 안이면 반올림 차이")
+worst = max(steps(b, c) for _, b, c in rows)
+assert worst <= 2, f"FAIL: worst difference is {worst:.1f} bf16 steps, more than rounding"
+print(f"OK: worst difference is {worst:.1f} bf16 steps, that is rounding")
