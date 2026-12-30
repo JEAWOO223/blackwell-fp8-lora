@@ -131,7 +131,7 @@ RTX 40 속도는 일부러 적지 않았습니다. 제 카드가 순정 설정�
 
 ## LoRA 더하기, 한 줄로 되는 방법
 
-`fused_lora_epilogue.py`는 `base + s * (xA) @ B.T`를 커널 하나로 합니다. 이 커널은 다른 사람 코드에서 나온 것이 아닙니다. 파생이 아니라 돌연변이라고 보시면 됩니다. 10월에 따로 만들었고, 비슷한 것이 있다는 건 나중에 알았습니다. [Liger-Kernel #1640](https://github.com/linkedin/Liger-Kernel/pull/1640)이 거의 같은 식이고, 트리톤에 들어 있는 matmul로도 됩니다.
+`fused_lora_epilogue.py`는 `base + s * (xA) @ B.T`를 커널 하나로 합니다. 코드는 직접 짰습니다. 다만 LoRA 계산을 합치는 발상은 먼저 나온 것이 있습니다. [LoRAFusion](https://arxiv.org/abs/2510.00206)과 [Unsloth](https://github.com/unslothai/unsloth)인데, 이 커널을 만들기 전 같은 날 조사 노트에 적어 둔 것들입니다. [Liger-Kernel #1640](https://github.com/linkedin/Liger-Kernel/pull/1640)은 한 달 뒤에 거의 같은 식으로 나왔고, 트리톤에 들어 있는 matmul로도 됩니다.
 
 그래서 기본 `torch.addmm`과 비교해 봤습니다.
 

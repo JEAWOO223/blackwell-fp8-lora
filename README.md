@@ -131,7 +131,7 @@ I left out RTX 40 speed. My card does not run at stock settings, so the numbers 
 
 ## The LoRA add, and a one-line version
 
-`fused_lora_epilogue.py` does `base + s * (xA) @ B.T` in one kernel. The kernel is not derived from anyone's code. Call it a mutation: I made it on my own in October and found the relatives later. [Liger-Kernel #1640](https://github.com/linkedin/Liger-Kernel/pull/1640) has nearly the same formula, and Triton's own matmul can do it too.
+`fused_lora_epilogue.py` does `base + s * (xA) @ B.T` in one kernel. I wrote the code myself, but the idea was already out there. [LoRAFusion](https://arxiv.org/abs/2510.00206) and [Unsloth](https://github.com/unslothai/unsloth) merge the LoRA steps too, and both were in my notes from the same day, before I wrote this. [Liger-Kernel #1640](https://github.com/linkedin/Liger-Kernel/pull/1640) came a month later with nearly the same formula, and Triton's own matmul can do it too.
 
 Then I measured it against plain `torch.addmm`:
 
