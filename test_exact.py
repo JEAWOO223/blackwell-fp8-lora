@@ -3,10 +3,10 @@
 # Made with Theseus. https://github.com/JEAWOO223/blackwell-fp8-lora
 """Checks for fp8_exact_quant.py. Needs one CUDA GPU with FP8 support (sm_89 or newer). Takes about ten seconds.
 
-1. Every finite bf16 value, 15 tensor maxima, both FP8 formats, against a correctly rounded CPU reference.
+1. Every finite bf16 value, 16 tensor maxima up to the largest one, both FP8 formats, against a correctly rounded CPU reference.
 2. The same inputs through a plain `.to(fp8)` kernel, to show whether your Triton version and GPU are affected.
 3. Kernel time against eager PyTorch and against the plain kernel (alternating runs, medians).
-4. One NaN or inf in the input must show in the result, as it does in PyTorch. Both cast kernels of this repo.
+4. One NaN or inf in the input must show in the result, and the FP8 bytes must be NaN where PyTorch's are. Both cast kernels of this repo.
 """
 import re
 import statistics
@@ -59,7 +59,7 @@ def main():
     values = values[torch.isfinite(values)]
     cells = eager_bad = plain_bad = exact_bad = scale_bad = 0
     for dtype in (E4M3, E5M2):
-        for amax in (1e-6, 3e-4, 0.01, 0.375, 1.0, 1.171875, 1.9921875, 3.0, 37.5, 447.0, 448.0, 449.0, 1e4, 57344.0, 6.1e7):
+        for amax in (1e-6, 3e-4, 0.01, 0.375, 1.0, 1.171875, 1.9921875, 3.0, 37.5, 447.0, 448.0, 449.0, 1e4, 57344.0, 6.1e7, torch.finfo(torch.bfloat16).max):
             top = torch.tensor([amax], dtype=torch.bfloat16)
             x = torch.cat([values[values.abs() <= top], top]).cuda()
             scale = FMAX[dtype] / x.abs().amax().float()
@@ -71,7 +71,7 @@ def main():
             plain_bad += differs(quant_plain(x, dtype)[0], reference)
             exact_bad += differs(exact, reference)
             scale_bad += int(eager_scale.item() != exact_scale.item())
-    print(f"\nAll finite bf16 values x 15 maxima x 2 formats = {cells:,} cells. Cells that differ from the correctly rounded value:")
+    print(f"\nAll finite bf16 values x 16 maxima x 2 formats = {cells:,} cells. Cells that differ from the correctly rounded value:")
     print(f"  eager PyTorch {eager_bad:,}   plain .to(fp8) kernel {plain_bad:,}   this kernel {exact_bad:,}   scales that differ {scale_bad}")
 
     print(f"\n{'shape':>12} {'format':>6} {'eager ms':>9} {'plain ms':>9} {'exact ms':>9} {'plain differs from eager':>26} {'exact differs':>14}")
@@ -100,9 +100,10 @@ def main():
         for dtype, name in ((E4M3, "e4m3"), (E5M2, "e5m2")):
             x = torch.randn(64, 256, device="cuda", dtype=torch.bfloat16)
             x[3, 5] = value
+            nan_cells = quant_eager(x, dtype)[0].float().isnan()
             for kernel, fn in (("eager", quant_eager), ("fp8_exact_quant", quant_tensorwise), ("fp8_quant_kernel", fp8_quant_kernel.quant_tensorwise)):
                 y, scale = fn(x, dtype)
-                if torch.isfinite(y.float() * scale).any():
+                if torch.isfinite(y.float() * scale).any() or not torch.equal(y.float().isnan(), nan_cells):
                     hidden.append(f"{kernel} {name} {value}")
     print("NaN or inf in the input:", f"hidden by {hidden}" if hidden else "shows in the result, same as PyTorch")
     assert exact_bad == 0 and scale_bad == 0 and not hidden

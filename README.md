@@ -121,7 +121,7 @@ fp8_linear.quant_tensorwise = fp8_exact_quant.quant_tensorwise
 
 | RTX 4070 SUPER, Triton 3.8.0 | plain `.to(fp8)` | `fp8_exact_quant.py` |
 |---|---|---|
-| Every finite bf16 value, 1,000,502 cells: wrong | 648 | **0** |
+| Every finite bf16 value, 1,131,064 cells: wrong | 712 | **0** |
 | Random 4096 x 2560 tensor: wrong | 112,763 (1.08%) | **0** |
 | Time for that tensor | 0.028 ms | 0.031 ms |
 

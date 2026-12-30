@@ -73,7 +73,14 @@ if torch.cuda.mem_get_info()[0] > 5 * 2**30:
     e_cur = ((base[-200:] + (xa[-200:] @ w.to(torch.bfloat16).t()) * 2.0).float() - ref).abs().max().item()
     e_fus = (out.float() - ref).abs().max().item()
     rows.append((f"M={M} N={N}, last 200 rows", e_cur, e_fus, e_fus <= e_cur + 1e-6, ref.abs().max().item()))
-    del out, base, xa
+    del out, base
+    # The same size as a transposed base: now the column offset passes 2**31. The first 200 rows are enough.
+    big = torch.empty(N, M, device=dev, dtype=torch.bfloat16)
+    big[:, :200] = torch.randn(N, 200, device=dev) * 2
+    ref, cur, fus = ref_paths(big.t()[:200], xa[:200], w, 2.0)
+    e_cur, e_fus = (cur.float() - ref).abs().max().item(), (fus.float() - ref).abs().max().item()
+    rows.append((f"M=200 N={N}, transposed base", e_cur, e_fus, e_fus <= e_cur + 1e-6, ref.abs().max().item()))
+    del big, xa
 else:
     print("(skipped the check past 2**31 elements: it needs 5 GB of free GPU memory)")
 print("| check | PEFT-style error vs fp32 | fused error vs fp32 | fused <= PEFT | max|value| |")

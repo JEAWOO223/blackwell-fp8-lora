@@ -41,6 +41,7 @@ def _rank_update_kernel(base_ptr, g_ptr, w_ptr, out_ptr, M, N, scale,
     rm = pid_m * BM + tl.arange(0, BM)
     rl = rm.to(tl.int64)  # row * stride passes 2**31 on very large outputs
     rn = pid_n * BN + tl.arange(0, BN)
+    rc = rn.to(tl.int64)  # and so does column * stride when the base is a transposed view
     rr = tl.arange(0, R)
     mm = rm < M
     nn = rn < N
@@ -48,7 +49,7 @@ def _rank_update_kernel(base_ptr, g_ptr, w_ptr, out_ptr, M, N, scale,
     w = tl.load(w_ptr + rr[:, None] * s_wr + rn[None, :] * s_wn, mask=nn[None, :], other=0.0).to(tl.bfloat16)   # [R, BN]
     acc = tl.dot(g, w, out_dtype=tl.float32)                                                                     # bf16×bf16 → fp32 (현행 autocast matmul 과 같은 입력 정밀도)
     tile = mm[:, None] & nn[None, :]
-    b = tl.load(base_ptr + rl[:, None] * s_bm + rn[None, :] * s_bn, mask=tile, other=0.0).to(tl.float32)
+    b = tl.load(base_ptr + rl[:, None] * s_bm + rc[None, :] * s_bn, mask=tile, other=0.0).to(tl.float32)
     o = b + scale * acc
     tl.store(out_ptr + rl[:, None] * s_om + rn[None, :] * s_on, o.to(tl.bfloat16), mask=tile)
 

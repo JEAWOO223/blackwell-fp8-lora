@@ -51,11 +51,12 @@ def _cast_exact_kernel(x_ptr, y_ptr, amax_ptr, scale_inv_ptr, n, FMAX: tl.conste
     one = tl.full((), 1.0, tl.float32)
     # PyTorch evaluates `python_scalar / tensor` as reciprocal-then-multiply. Following that order keeps the scale bit-identical too.
     amax = tl.load(amax_ptr)
-    amax = tl.where(amax == amax, tl.maximum(amax, 1e-12), amax)  # NaN stays NaN, so the scale and the result are NaN as in PyTorch
+    amax = tl.where(amax == amax, tl.maximum(amax, 1e-12), amax)  # NaN stays NaN, so the scale is NaN as in PyTorch
     scale = tl.math.div_rn(one, amax) * FMAX
     offs = pid.to(tl.int64) * BLOCK + tl.arange(0, BLOCK)
     mask = offs < n
-    p = tl.clamp(tl.load(x_ptr + offs, mask=mask, other=0.0).to(tl.float32) * scale, -FMAX, FMAX)
+    v = tl.load(x_ptr + offs, mask=mask, other=0.0).to(tl.float32) * scale
+    p = tl.clamp(v, -FMAX, FMAX)
 
     bits = p.to(tl.int32, bitcast=True)
     mag = bits & 0x7FFFFFFF
@@ -66,6 +67,7 @@ def _cast_exact_kernel(x_ptr, y_ptr, amax_ptr, scale_inv_ptr, n, FMAX: tl.conste
     den = tl.full((BLOCK,), DEN << 23, tl.int32)
     subnormal = (mag.to(tl.float32, bitcast=True) + den.to(tl.float32, bitcast=True)).to(tl.int32, bitcast=True) - den
     code = tl.where(mag < (EMIN << 23), subnormal, normal) | ((bits >> 24) & 0x80)
+    code = tl.where(v == v, code, 0x7F)  # The clamp turns NaN into -FMAX. PyTorch writes NaN, and 0x7F is NaN in both formats.
 
     tl.store(y_ptr + offs, code.to(tl.uint8), mask=mask)
     if pid == 0:

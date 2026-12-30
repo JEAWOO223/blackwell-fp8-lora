@@ -36,8 +36,8 @@ def _cast_kernel(x_ptr, y_ptr, amax_ptr, sinv_ptr, n, FMAX: tl.constexpr, BLOCK:
     scale = tl.math.div_rn(tl.full((), FMAX, tl.float32), amax)  # IEEE 정확 나눗셈 — 기본 '/' 는 근사(div.full)라 eager 와 비트가 갈렸다
     offs = pid.to(tl.int64) * BLOCK + tl.arange(0, BLOCK)
     m = offs < n
-    x = tl.load(x_ptr + offs, mask=m, other=0.0).to(tl.float32)
-    y = tl.clamp(x * scale, -FMAX, FMAX)
+    v = tl.load(x_ptr + offs, mask=m, other=0.0).to(tl.float32) * scale
+    y = tl.where(v == v, tl.clamp(v, -FMAX, FMAX), v)  # clamp 는 NaN 을 -FMAX 로 바꾼다 — PyTorch 처럼 NaN 으로 남긴다
     tl.store(y_ptr + offs, y.to(y_ptr.dtype.element_ty), mask=m)
     if pid == 0:
         tl.store(sinv_ptr, tl.math.div_rn(tl.full((), 1.0, tl.float32), scale))
