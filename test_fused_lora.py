@@ -63,6 +63,19 @@ y2.backward(go)
 for name, a, b in (("bwd d_xA", xa1.grad, xa2.grad), ("bwd dB", w1.grad, w2.grad)):
     diff, top = (a - b).abs().max().item(), a.abs().max().item()
     rows.append((name, diff, 0.0, steps(diff, top) <= 2, top))
+# Past 2**31 elements, the last rows. The base is one row repeated (stride 0), so only the output takes real memory (4.3 GB).
+if torch.cuda.mem_get_info()[0] > 5 * 2**30:
+    M, N, R = 2**31 // 4096 + 130, 4096, 16
+    base = (torch.randn(1, N, device=dev) * 2).to(torch.bfloat16).expand(M, N)
+    xa, w = (torch.randn(M, R, device=dev) * 0.5).to(torch.bfloat16), torch.randn(N, R, device=dev) * 0.02
+    out = F.rank_update(base, xa, w.t(), 2.0)[-200:]
+    ref = base[-200:].float() + 2.0 * (xa[-200:].float() @ w.t())
+    e_cur = ((base[-200:] + (xa[-200:] @ w.to(torch.bfloat16).t()) * 2.0).float() - ref).abs().max().item()
+    e_fus = (out.float() - ref).abs().max().item()
+    rows.append((f"M={M} N={N}, last 200 rows", e_cur, e_fus, e_fus <= e_cur + 1e-6, ref.abs().max().item()))
+    del out, base, xa
+else:
+    print("(skipped the check past 2**31 elements: it needs 5 GB of free GPU memory)")
 print("| check | PEFT-style error vs fp32 | fused error vs fp32 | fused <= PEFT | max|value| |")
 print("|---|---|---|---|---|")
 for n, a, b, ok, mx in rows:

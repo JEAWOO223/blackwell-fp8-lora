@@ -24,14 +24,15 @@ def _amax_kernel(x_ptr, amax_bits_ptr, n, BLOCK: tl.constexpr):
     offs = pid.to(tl.int64) * BLOCK + tl.arange(0, BLOCK)
     m = offs < n
     x = tl.load(x_ptr + offs, mask=m, other=0.0).to(tl.float32)
-    a = tl.max(tl.abs(x), axis=0)
-    tl.atomic_max(amax_bits_ptr, a.to(tl.int32, bitcast=True))
+    a = tl.max(tl.abs(x).to(tl.int32, bitcast=True), axis=0)  # on the integers: a float maximum skips NaN and would hide it
+    tl.atomic_max(amax_bits_ptr, a)
 
 
 @triton.jit
 def _cast_kernel(x_ptr, y_ptr, amax_ptr, sinv_ptr, n, FMAX: tl.constexpr, BLOCK: tl.constexpr):
     pid = tl.program_id(0)
-    amax = tl.maximum(tl.load(amax_ptr), 1e-12)
+    amax = tl.load(amax_ptr)
+    amax = tl.where(amax == amax, tl.maximum(amax, 1e-12), amax)  # NaN stays NaN, as in PyTorch
     scale = tl.math.div_rn(tl.full((), FMAX, tl.float32), amax)  # IEEE 정확 나눗셈 — 기본 '/' 는 근사(div.full)라 eager 와 비트가 갈렸다
     offs = pid.to(tl.int64) * BLOCK + tl.arange(0, BLOCK)
     m = offs < n

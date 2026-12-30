@@ -39,8 +39,9 @@ _FORMAT = {
 def _amax_kernel(x_ptr, amax_bits_ptr, n, BLOCK: tl.constexpr):
     # Non-negative floats order the same way as their bit patterns, so an integer atomic max is enough.
     offs = tl.program_id(0).to(tl.int64) * BLOCK + tl.arange(0, BLOCK)
+    # The maximum is taken on the integers, not on the floats, because a float maximum skips NaN and would hide it.
     x = tl.load(x_ptr + offs, mask=offs < n, other=0.0).to(tl.float32)
-    tl.atomic_max(amax_bits_ptr, tl.max(tl.abs(x), axis=0).to(tl.int32, bitcast=True))
+    tl.atomic_max(amax_bits_ptr, tl.max(tl.abs(x).to(tl.int32, bitcast=True), axis=0))
 
 
 @triton.jit
@@ -49,7 +50,9 @@ def _cast_exact_kernel(x_ptr, y_ptr, amax_ptr, scale_inv_ptr, n, FMAX: tl.conste
     pid = tl.program_id(0)
     one = tl.full((), 1.0, tl.float32)
     # PyTorch evaluates `python_scalar / tensor` as reciprocal-then-multiply. Following that order keeps the scale bit-identical too.
-    scale = tl.math.div_rn(one, tl.maximum(tl.load(amax_ptr), 1e-12)) * FMAX
+    amax = tl.load(amax_ptr)
+    amax = tl.where(amax == amax, tl.maximum(amax, 1e-12), amax)  # NaN stays NaN, so the scale and the result are NaN as in PyTorch
+    scale = tl.math.div_rn(one, amax) * FMAX
     offs = pid.to(tl.int64) * BLOCK + tl.arange(0, BLOCK)
     mask = offs < n
     p = tl.clamp(tl.load(x_ptr + offs, mask=mask, other=0.0).to(tl.float32) * scale, -FMAX, FMAX)

@@ -6,6 +6,7 @@
 1. Every finite bf16 value, 15 tensor maxima, both FP8 formats, against a correctly rounded CPU reference.
 2. The same inputs through a plain `.to(fp8)` kernel, to show whether your Triton version and GPU are affected.
 3. Kernel time against eager PyTorch and against the plain kernel (alternating runs, medians).
+4. One NaN or inf in the input must show in the result, as it does in PyTorch. Both cast kernels of this repo.
 """
 import re
 import statistics
@@ -15,6 +16,7 @@ import torch
 import triton
 import triton.language as tl
 
+import fp8_quant_kernel
 from fp8_exact_quant import E4M3, E5M2, FMAX, _amax_kernel, quant_eager, quant_tensorwise
 
 
@@ -92,7 +94,18 @@ def main():
 
     ptx = quant_plain(x, E4M3)[1].asm["ptx"]
     print("\nConversions in the plain kernel's PTX:", ", ".join(sorted(set(re.findall(r"cvt\.\S*(?:e4m3|e5m2|f16)\S*", ptx)))))
-    assert exact_bad == 0 and scale_bad == 0
+
+    hidden = []
+    for value in (float("nan"), float("inf"), float("-inf")):
+        for dtype, name in ((E4M3, "e4m3"), (E5M2, "e5m2")):
+            x = torch.randn(64, 256, device="cuda", dtype=torch.bfloat16)
+            x[3, 5] = value
+            for kernel, fn in (("eager", quant_eager), ("fp8_exact_quant", quant_tensorwise), ("fp8_quant_kernel", fp8_quant_kernel.quant_tensorwise)):
+                y, scale = fn(x, dtype)
+                if torch.isfinite(y.float() * scale).any():
+                    hidden.append(f"{kernel} {name} {value}")
+    print("NaN or inf in the input:", f"hidden by {hidden}" if hidden else "shows in the result, same as PyTorch")
+    assert exact_bad == 0 and scale_bad == 0 and not hidden
     print("OK: this kernel is bit-identical to eager PyTorch on this GPU.")
 
 
