@@ -16,7 +16,7 @@ You don't need a custom CUDA build and you don't convert the model. It patches s
 | FP8, patches 1 to 3 | 8:04, 8:04 | 2.3x |
 | FP8 and the fused MLP, patches 1 to 5 | 6:50, **6:18** | **2.9x** |
 
-The 6:50 was the very first run. It also had to compile the new kernels. The bf16 runs used other seeds than the FP8 runs, on the same data.
+The 6:50 was the very first run. It also had to compile the new kernels. The bf16 runs used other seeds than the FP8 runs, on the same data. No run used `torch.compile`, and I have not tried it on the whole model.
 
 The laptop card is undervolted: about the same clocks at a lower voltage, at its normal 140 W. In my own tests that made it 2 to 3% faster than stock. All laptop numbers here were measured with this one setting, so the ratios are fair, but your times may be a little longer.
 
