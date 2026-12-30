@@ -18,7 +18,7 @@ THEMES = {
                  blas=("#0c2d4a", "#58a6ff"), lora=("#271c3f", "#a371f7"), bad="#ff7b72", bars=("#1f6feb", "#db6d28"), on=("#ffffff", "#0d1117")),
 }
 TEXT = {
-    "en": dict(forward="Forward", backward="Backward", leg=("our Triton kernels", "cuBLAS FP8", "LoRA, trained in bf16", "data"),
+    "en": dict(forward="Forward", backward="Backward", leg=("our Triton kernels", "cuBLAS FP8", "LoRA, computed in bf16", "data"),
                cast="FP8 cast", cast1="max → scale → round", mm="FP8 matmul", w="× Wᵀ (frozen, e4m3)", wt="× W (frozen, e4m3)",
                epi="LoRA add", la="dropout, M×K → M×r", lb="N×r", same="same kernel, e5m2", grad="LoRA gradients", grad1="dA, dB → optimizer",
                inside="Inside the FP8 cast", p1="pass 1: max", p1a="max |x| in each block", p1b="atomic max → one number", p2="pass 2: cast",
@@ -32,7 +32,7 @@ TEXT = {
                ops=dict(max="max", cast="cast", mm="matmul", drop="dropout", A="× A", B="× B", s="× s", add="+", silu="silu", mul="×"),
                wide=(("cast + project", "x → FP8", "x·A, gate and up", "dropout"), ("add + SwiGLU", "LoRA add, twice", "silu, ×", "max of h"),
                      ("cast + project", "h → FP8", "h·A, down", "dropout"), ("LoRA add", "addmm")), of="of x"),
-    "ko": dict(forward="순전파", backward="역전파", leg=("우리 트리톤 커널", "cuBLAS FP8", "LoRA (bf16으로 학습)", "데이터"),
+    "ko": dict(forward="순전파", backward="역전파", leg=("우리 트리톤 커널", "cuBLAS FP8", "LoRA (bf16으로 계산)", "데이터"),
                cast="FP8 변환", cast1="최댓값 → 스케일 → 반올림", mm="FP8 행렬곱", w="× Wᵀ (고정, e4m3)", wt="× W (고정, e4m3)",
                epi="LoRA 더하기", la="드롭아웃, M×K → M×r", lb="N×r", same="같은 커널, e5m2", grad="LoRA 기울기", grad1="dA, dB → 옵티마이저",
                inside="FP8 변환 커널 속", p1="1번째: 최댓값", p1a="블록마다 |x| 최댓값", p1b="하나로 모음 → 숫자 1개", p2="2번째: 변환",

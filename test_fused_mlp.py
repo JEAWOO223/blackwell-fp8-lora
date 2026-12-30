@@ -4,7 +4,7 @@
 """Checks for lora_mlp_fused.py and lora_addmm_patch.py. Needs one GPU with FP8 matmul, 2 GB, and torch, triton and peft. Under a minute.
 
     python test_fused_mlp.py            the checks
-    python test_fused_mlp.py --bench    and the time of one MLP: PEFT, torch.addmm, fused
+    python test_fused_mlp.py --bench    and the time of one MLP: PEFT, torch.addmm, torch.compile, fused
 
 1. Each kernel alone against fp64, with and without dropout, in sizes that leave a rest at every block.
 2. The whole MLP against fp32 math that uses the same FP8 casts. It has to be at least as close as PEFT's own path.
@@ -571,7 +571,7 @@ def addmm_patch():
 
 
 def bench():
-    """One MLP in the size of Qwen3.5-4B, 4,096 tokens, rank 32, dropout 0.05, under gradient checkpointing like in training."""
+    """One MLP in the size of Qwen3.5-4B, 4,096 tokens, rank 32, dropout 0.05, with gradient checkpointing and without."""
     torch.manual_seed(0)
     net = nn.Module()
     net.layers = nn.ModuleList([MLP(2560, 9216, nn.SiLU())])
@@ -582,37 +582,52 @@ def bench():
     for q in m.modules():
         if hasattr(q, "_cast_input_dtype"):
             q.cast_input_dtype_enabled = False
+    lora_addmm_patch.apply()
+    addmm_forward = peft_layer.Linear.forward
+    m1, m2, fused = (copy.deepcopy(m) for _ in range(3))
+    F.fuse(fused)
 
-    def step():
+    def again(f):
+        return lambda x: checkpoint(f, x, use_reentrant=False)
+
+    ways = {  # with checkpointing, without. torch.compile goes around the checkpoint, that is the faster order
+        "PEFT": (again(m), m),
+        "torch.addmm": (again(m), m),
+        "torch.addmm, torch.compile": (torch.compile(again(m1)), torch.compile(m2)),
+        "fused MLP": (again(fused), fused),
+    }
+
+    def run(name, i, x):
+        peft_layer.Linear.forward = PEFT_FORWARD if name == "PEFT" else addmm_forward
         with torch.autocast("cuda", dtype=BF16):
-            y = checkpoint(m, x, use_reentrant=False)
-        y.backward(dy)
+            return ways[name][i](x)
 
-    def mode(name):
-        peft_layer.Linear.forward = PEFT_FORWARD
-        F.unfuse(m)
-        if name == "torch.addmm":
-            lora_addmm_patch.apply()
-        elif name == "fused MLP":
-            F.fuse(m)
-
-    names = ["PEFT", "torch.addmm", "fused MLP"]
-    runs = {k: [] for k in names}
-    for r in range(-1, 7):  # the first round only warms up
-        for k in names if r % 2 == 0 else names[::-1]:
-            mode(k)
-            step()
+    times = {(name, i): [] for name in ways for i in (0, 1)}
+    for r in range(-2, 7):  # the first two rounds compile and warm up
+        for key in list(times)[::1 if r % 2 else -1]:
+            run(*key, x).backward(dy)
             torch.cuda.synchronize()
             t = time.perf_counter()
             for _ in range(6):
-                step()
+                run(*key, x).backward(dy)
             torch.cuda.synchronize()
             if r >= 0:
-                runs[k].append((time.perf_counter() - t) / 6 * 1000)
+                times[key].append((time.perf_counter() - t) / 6 * 1000)
+
+    def kept(name):
+        before = torch.cuda.memory_allocated()
+        z = x.clone()  # goes away after the forward, unless the backward needs it
+        y = run(name, 1, z)
+        del z
+        return (torch.cuda.memory_allocated() - before - y.nbytes) / 2**20
+
+    print("\nOne MLP in FP8, 4096 tokens, 2560 -> 9216 -> 2560, rank 32, dropout 0.05, forward and backward")
+    print(f"  {'':<27} with checkpointing   without checkpointing, and what it keeps")
+    first = [statistics.median(times["PEFT", i]) for i in (0, 1)]
+    for name in ways:
+        a, b = (statistics.median(times[name, i]) for i in (0, 1))
+        print(f"  {name:<27} {a:6.2f} ms {first[0] / a:5.2f}x   {b:6.2f} ms {first[1] / b:5.2f}x  {kept(name):4.0f} MB")
     peft_layer.Linear.forward = PEFT_FORWARD
-    print("\nOne MLP, 4096 tokens, 2560 -> 9216 -> 2560, rank 32, forward and backward with checkpointing")
-    for k, v in runs.items():
-        print(f"  {k:<14} {statistics.median(v):7.2f} ms   {statistics.median(runs['PEFT']) / statistics.median(v):5.2f}x")
 
 
 if __name__ == "__main__":

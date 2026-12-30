@@ -3,7 +3,7 @@
 <text x="30" y="42" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="24" fill="#1f2328" text-anchor="start" font-weight="600">순전파</text>
 <text x="1171.5" y="40" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#59636e" text-anchor="start">데이터</text>
 <rect x="1146.5" y="26" width="17" height="17" rx="4" fill="#f6f8fa" stroke="#8c959f" stroke-width="2"/>
-<text x="961.1" y="40" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#59636e" text-anchor="start">LoRA (bf16으로 학습)</text>
+<text x="961.1" y="40" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#59636e" text-anchor="start">LoRA (bf16으로 계산)</text>
 <rect x="936.1" y="26" width="17" height="17" rx="4" fill="#fbefff" stroke="#8250df" stroke-width="2"/>
 <text x="829.1" y="40" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#59636e" text-anchor="start">cuBLAS FP8</text>
 <rect x="804.1" y="26" width="17" height="17" rx="4" fill="#ddf4ff" stroke="#0969da" stroke-width="2"/>

@@ -4,7 +4,7 @@
 
 I train small models at home on a gaming card, and it was slow. So I built these with Theseus, my AI partner.
 
-They are small GPU kernels and patches for LoRA training. The frozen weights run in FP8, and everything else in the MLP is merged into four kernels. With all of it on, one full training run of a 4B model on an RTX 5070 Ti Laptop went from **18:24 to 6:18**. The fused MLP changes the trained model about as much as a different seed does, and that missed the bar I had set for it by a hair. The numbers are under [Quality](#quality).
+They are small GPU kernels and patches for LoRA training. The frozen weights run in FP8, and almost everything in the MLP besides the matmuls is merged into four kernels. With all of it on, one full training run of a 4B model on an RTX 5070 Ti Laptop went from **18:24 to 6:18**. The fused MLP changes the trained model about as much as a different seed does. My limit was "not more than a seed", and it missed that by a hair. The numbers are under [Quality](#quality).
 
 You don't need a custom CUDA build and you don't convert the model. It patches stock `torch`, `transformers`, `peft` and `flash-linear-attention` at runtime.
 
@@ -52,13 +52,17 @@ Look at the backward pass. The FP8 matmul alone gives you almost nothing there, 
 For the fused MLP, also `pip install peft==0.21.2` and run `python test_fused_mlp.py --bench`. It checks everything first and then times one MLP:
 
 ```
-One MLP, 4096 tokens, 2560 -> 9216 -> 2560, rank 32, forward and backward with checkpointing
-  PEFT             22.69 ms    1.00x
-  torch.addmm      19.60 ms    1.16x
-  fused MLP        12.00 ms    1.89x
+One MLP in FP8, 4096 tokens, 2560 -> 9216 -> 2560, rank 32, dropout 0.05, forward and backward
+                              with checkpointing   without checkpointing, and what it keeps
+  PEFT                         22.71 ms  1.00x    15.69 ms  1.00x   387 MB
+  torch.addmm                  19.56 ms  1.16x    13.90 ms  1.13x   387 MB
+  torch.addmm, torch.compile   15.85 ms  1.43x    12.34 ms  1.27x   315 MB
+  fused MLP                    12.38 ms  1.83x    12.42 ms  1.26x    23 MB
 ```
 
-The first row is PEFT's own code with patches 1 and 2 already on, so it runs in FP8 too.
+These are the middle values of three runs. The first row is PEFT's own code with patches 1 and 2 already on, so it runs in FP8 too.
+
+**Without gradient checkpointing** the fused MLP is only about as fast as `torch.addmm` with `torch.compile`. But it keeps 23 MB for the backward and not 315, and most of that is the input. It computes gate and up again instead of storing them.
 
 | Card | Works? |
 |---|---|
@@ -75,11 +79,11 @@ I run it on WSL2 and on Linux. I have not run it on Windows itself.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/step-en-dark.svg"><img alt="One LoRA layer in one training step: x is cast to FP8, multiplied by the frozen FP8 weight, and the LoRA part is added at the end. The backward pass goes the same way in reverse." src="docs/step-en-light.svg"></picture>
 
-LoRA never changes the big weight W. So W can be turned into FP8 once and stay that way. Only x (and the gradient on the way back) has to be cast on every call, and that cast is the kernel I wrote. The small LoRA matrices stay in bf16, because those are the ones that learn.
+LoRA never changes the big weight W. So W can be turned into FP8 once and stay that way. Only x (and the gradient on the way back) has to be cast on every call, and that cast is the kernel I wrote. The small LoRA matrices stay out of FP8, because those are the ones that learn. They compute in bf16, and the weights that the optimizer updates stay fp32.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/cast-en-dark.svg"><img alt="The cast kernel reads x twice: once for the maximum, once to scale, round and store. The lower half shows why RTX 40 rounds 6.2533 to 6.0 instead of 6.5." src="docs/cast-en-light.svg"></picture>
 
-In plain eager PyTorch the cast takes six kernels and three fp32 copies. This one reads x twice and writes once. For a whole training step that was 447 ms before and 75 ms after.
+In plain eager PyTorch the cast takes six kernels and three fp32 copies. This one reads x twice and writes once. For a whole training step on the desktop card that was 447 ms before and 75 ms after.
 
 ### The fused MLP
 
@@ -96,7 +100,7 @@ Once the matmuls are fast, the rest is what costs you: LoRA, dropout, SiLU, the 
 | `swiglu_bwd` | the backward of that, and three LoRA gradients |
 | `input_grad` | the gradient of x, and two LoRA gradients |
 
-The matmuls with the frozen weights stay on cuBLAS. Two more things come for free once the MLP is one block:
+The matmuls with the frozen weights stay on cuBLAS, and the LoRA add of `down` is one `torch.addmm`. Two more things come for free once the MLP is one block:
 
 - **No second run for checkpointing** (with `use_reentrant=False`, and leave `preserve_rng_state` on). Normally the whole layer runs again before its backward. The fused MLP only needs its input back. It computes gate and up again by itself, and `down` runs once less.
 - **No stored dropout masks.** A mask is computed from a seed and the position, so the backward gets the same one again.
@@ -154,7 +158,7 @@ The gain is smaller here than in the real model. With only four layers, the outp
 
 **When the fused MLP steps aside.** It only takes an MLP that computes exactly `down(silu(gate(x)) * up(x))` on FP8 weights, with plain LoRA of rank 16, 32 or 64. The layer names don't tell you that: Gemma uses GELU and FalconH1 has multipliers, with the same names. So it compares the bytecode of `forward()`. Everything else runs PEFT's own code, for example two adapters at once, merged weights, hooks, wrapped layers or different ranks in one MLP. `apply()` prints how many MLPs it took. If your MLP has `gate_proj`, `up_proj` and `down_proj` and does the same math in other code, use `lora_mlp_fused.fuse(mlp, check=False)`. `torch.compile()` works too, it leaves the fused MLP as it is.
 
-**Saving.** `model.save_pretrained()` writes the LoRA weights as always, and they load into a plain bf16 model. That is also where you merge them. After patch 1 the bf16 weights are gone, so `merge_and_unload()` stops with an error. If you load an adapter into a model that is already patched, call `model.cuda()` after it, because PEFT leaves it on the CPU.
+**Saving.** `model.save_pretrained()` writes the LoRA weights as always, and they load into a plain bf16 model. That is also where you merge them. After patch 1 the bf16 weights are gone, so `merge_and_unload()` stops with an error. If you load an adapter into a model that is already patched, call `model.cuda()` after it. PEFT puts a new adapter where the base weight is, and patch 1 has removed that weight.
 
 **Other models.** I only trained Qwen3.5-4B, in my own loop. I have not tried the Hugging Face Trainer. Patch 1 goes by layer names (`FP8_TARGETS` in `fp8_linear.py`), patches 2 and 5 by PEFT's LoRA layers, and patch 4 by the formula above. Patch 3 is for Qwen3.5 only. Patch 1 stops with an error at layers that have a bias, like the attention of Qwen2.5.
 
@@ -170,19 +174,19 @@ The task is reranking, on private data. The model reads a query and a note and g
 
 I wrote the rule down before I looked at the results. Train twice with the same seed, once with patches 1 to 3 and once with the fused MLP on top. Then compare the two on 1,260 pairs of query and note they have not seen. The predictions may differ as much as they do when I only change the seed, and not more.
 
-| Only this was changed | Mean difference in the predicted probability |
+| Only this was changed | Mean absolute difference in the predicted probability |
 |---|---|
 | the kernels, 8 seeds | 0.0126 |
-| the seed | 0.0124 |
+| the seed, among the same 8 | 0.0124 |
 | the computer, same code and same seed | 0.0119 |
 
 0.0126 is more than 0.0124, so by my own rule it did not pass. The uncertainty of these averages is about 0.0006, so I can't tell the two apart either. Changing the kernels moves the model about as much as a different seed or a different computer.
 
-This tells you how much the model changes. It does not tell you if it gets better or worse. I left the scores of my task out, so please check that on your own.
+This tells you how much the model changes. It does not tell you if it gets better or worse. I left the scores of my task out, so please check that on your own. If it bothers you, leave out patch 4. The others don't need it.
 
 One question is still open. The training loss over the last 64 steps is 0.9% higher with the fused MLP (10 runs each, p 0.06). That p is how often chance alone would give a difference this large. With the same weights the two give the same loss, 0.04% apart with an uncertainty of 0.5%. So I think it is chance, but I can't rule out something small.
 
-Eight of the ten seeds ran on an RTX 4070 SUPER and two on the laptop. With the same dropout masks, the kernels in this repo give the same bits as the ones I tested.
+The first two rows come from eight seeds on an RTX 4070 SUPER, the third compares that card with the laptop. The training loss counts all ten seeds, eight there and two on the laptop. After these runs I changed how the kernels treat NaN and how they number the dropout seeds. With the same dropout masks they still give the same bits.
 
 ## RTX 40
 
@@ -235,7 +239,7 @@ LoRA add, base + s * (xA) @ B.T
 | Fused SwiGLU alone (`swiglu_patch.py`) | 2.3% faster. I dropped it after a bad result on one seed, which was too early, see below |
 | `torch.add(alpha=s)` for the LoRA add (`lora_epilogue_patch.py`) | 0% |
 | Fused LoRA add alone, whole step | 0% on the desktop card in October. The GPU was idle about 15% of the time then, and that ate the gain. The same change gives 7% on the laptop now |
-| No recompute for the last 4 layers (`LEV_GC_SKIP=4`) | 4% faster. On a 12 GB card with twice the data it spilled and got 27% slower |
+| No recompute for the last 4 layers (`LEV_GC_SKIP=4` in `vram_probe.py`) | 4% faster on the 16 GB card. On the 12 GB card, a run on twice the data spilled and got 27% slower. With `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` it fit and was 3% faster |
 
 ## What went wrong on the way
 
@@ -243,14 +247,16 @@ Maybe this saves you some time.
 
 **Speed**
 
-- Switching to FP8 alone gave almost nothing. The matmuls went from 882 to 282 ms per step, and then the casts took 447 ms.
+- Switching to FP8 alone gave almost nothing. On the desktop card the matmuls went from 882 to 282 ms per step, and then the casts took 447 ms.
 - My first fused kernel saved 75 ms of GPU work per step, and the step took as long as before. The GPU was just idle for longer. One fused spot was not enough.
 - A new kernel compiles in its first run. Time only that one and the gain looks small.
+- I compared with plain PyTorch only. `torch.compile` closes part of the gap for free, so it belongs in the table.
+- Time it for several seconds. Under load my laptop card reaches its power limit and lowers the memory clock from 14.2 to 11.0 GHz. In a short run PEFT takes 20.4 ms, in a long one 22.5, because it reads and writes more. The fused MLP goes from 12.0 to 12.4.
 
 **Accuracy**
 
 - I dropped the October SwiGLU kernel after one bad run on one seed. One run can't tell you that. This time I used eight.
-- With four seeds the fused MLP looked worse in one number (p 0.03). With four new seeds the difference was gone. Look at enough numbers and one of them will look bad. Check it on new seeds.
+- With four seeds the fused MLP looked worse in one of my scores (p 0.03). With four new seeds the difference was gone. Look at enough scores and one of them will look bad. Check it on new seeds.
 - I computed the fp32 reference with autocast still on. So the reference rounded the way PEFT does, and the fused kernels looked less accurate than they are.
 - A maximum over floats skips NaN. My cast then turned a broken tensor into ordinary numbers. Take the maximum over the integer bits.
 - A more accurate matmul did not give a more accurate gradient. With e4m3 instead of e5m2 in the backward, the error of one matmul fell from 5.5% to 3.5%. The LoRA gradient of the whole model did not move.
@@ -284,12 +290,14 @@ On 2026-12-31:
 
 - The cast kernels turned NaN into ordinary numbers, and the fused LoRA add was wrong past 2^31 elements. If you copied the files before that day, take them again.
 - I had written that Unsloth has a bf16 backward. Since November it has an FP8 one.
+- The table for one MLP left out `torch.compile`, and it said 1.89x. Measured in turns and with checkpointing, the fused MLP is 1.83x as fast as PEFT and 1.28x as fast as `torch.compile`.
+- `lora_mlp_fused.py` uses the same rounding steps from PyTorch as `fp8_exact_quant.py`, and I had not said so. It is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) now.
 
 On 2026-12-30:
 
 - The old README did not say that patches 2 and 3 need an environment variable. If you followed it, patch 2 stopped with a dtype error and patch 3 did nothing. The code above runs as it is.
 - "About 27% of the step is GPU idle" was old. With patches 1 to 3 I measured 4.4% on the 12 GB laptop card.
-- "`keep_wt8=False` costs nothing" was wrong. It costs 6.8% (897 to 958 ms per step).
+- "`keep_wt8=False` costs nothing" was wrong. It costs 6.8% (897 to 958 ms per step on the desktop card).
 - "Stay under 14 GB" was only right for 16 GB cards. See the first trap.
 - `fused_lora_epilogue.py` and `lora_epilogue_patch.py` follow a function from PEFT and I had not said so. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

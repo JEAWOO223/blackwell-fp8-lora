@@ -1,19 +1,21 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: MIT AND BSD-3-Clause
 # Copyright (c) 2026 Woojea (JEAWOO223)
+# Rounding steps in _fp8_code follow PyTorch c10. Copyright (c) 2016- Facebook, Inc and others. See THIRD_PARTY_NOTICES.md
 # Made with Theseus. https://github.com/JEAWOO223/blackwell-fp8-lora
 """One fused SwiGLU MLP for LoRA training on frozen FP8 weights.
 
     out = down(silu(gate(x)) * up(x))      gate, up, down = frozen FP8 weight + LoRA (with dropout)
 
 The usual path reads and writes the same large tensors again and again: LoRA multiply, LoRA add, silu, multiply, dropout, find the maximum,
-cast to FP8. Here every large tensor is written once and read once more:
+cast to FP8. Here each kernel does everything it can with a large tensor in one read:
 
     cast_project   FP8 cast of a tensor and its LoRA projection in the same read (x with A_gate and A_up, h with A_down, dg with B_gate ...)
     swiglu_fwd     base + LoRA for gate and up, silu, multiply, and the maximum that the next FP8 cast needs
     swiglu_bwd     the backward of all of that, plus three LoRA weight gradients
     input_grad     dx from both branches with dropout, plus two LoRA weight gradients
 
-The matmuls with the frozen weights stay on cuBLAS (torch._scaled_mm). Only the MLP input is saved for backward.
+The matmuls with the frozen weights stay on cuBLAS (torch._scaled_mm). Only the MLP input and a few small LoRA tensors are saved for
+backward. The backward computes gate and up again. So the gain in speed comes with gradient checkpointing, without it it is mostly memory.
 
 With dropout and gradient checkpointing, leave preserve_rng_state at True (the default). Otherwise the recomputed input is another one than
 the input that the saved LoRA parts belong to.

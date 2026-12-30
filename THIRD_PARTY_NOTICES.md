@@ -1,8 +1,8 @@
 # Third-party notices
 
-This repo is MIT ([LICENSE](LICENSE)). Four files follow code from other projects, so the licenses of those projects apply to those parts too.
+This repo is MIT ([LICENSE](LICENSE)). Five files follow code from other projects, so the licenses of those projects apply to those parts too.
 
-이 리포는 MIT입니다. 다만 아래 네 파일에는 다른 프로젝트의 코드를 따라 쓴 부분이 있어서 그쪽 라이선스도 같이 적용됩니다.
+이 리포는 MIT입니다. 다만 아래 다섯 파일에는 다른 프로젝트의 코드를 따라 쓴 부분이 있어서 그쪽 라이선스도 같이 적용됩니다.
 
 ## PEFT
 
@@ -14,9 +14,9 @@ This repo is MIT ([LICENSE](LICENSE)). Four files follow code from other project
 
 ## PyTorch
 
-- File: `fp8_exact_quant.py`
+- Files: `fp8_exact_quant.py`, `lora_mlp_fused.py`
 - What: the rounding steps follow `c10/util/Float8_e4m3fn.h` and `c10/util/Float8_e5m2.h`. That is on purpose, the result has to match PyTorch bit for bit.
-- What I changed: rewritten in Triton, one kernel for both formats, together with the scaling.
+- What I changed: rewritten in Triton, one kernel for both formats, together with the scaling. In `lora_mlp_fused.py` the same steps sit inside one of the fused kernels.
 - Copyright (c) 2016- Facebook, Inc and others, https://github.com/pytorch/pytorch (all names are in the license file)
 - BSD 3-Clause, full text in [licenses/PyTorch-BSD-3-Clause.txt](licenses/PyTorch-BSD-3-Clause.txt)
 
