@@ -13,9 +13,9 @@ FONT = "'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetic
 MONO = "Consolas,'SF Mono',Menlo,monospace"
 THEMES = {
     "light": dict(bg="#ffffff", ink="#1f2328", sub="#59636e", wire="#6e7781", data=("#f6f8fa", "#8c959f"), ours=("#dafbe1", "#1a7f37"),
-                  blas=("#ddf4ff", "#0969da"), lora=("#fbefff", "#8250df"), bad="#cf222e"),
+                  blas=("#ddf4ff", "#0969da"), lora=("#fbefff", "#8250df"), bad="#cf222e", bars=("#0969da", "#bc4c00"), on=("#ffffff", "#ffffff")),
     "dark": dict(bg="#0d1117", ink="#e6edf3", sub="#9198a1", wire="#9198a1", data=("#161b22", "#6e7681"), ours=("#12261e", "#3fb950"),
-                 blas=("#0c2d4a", "#58a6ff"), lora=("#271c3f", "#a371f7"), bad="#ff7b72"),
+                 blas=("#0c2d4a", "#58a6ff"), lora=("#271c3f", "#a371f7"), bad="#ff7b72", bars=("#1f6feb", "#db6d28"), on=("#ffffff", "#0d1117")),
 }
 TEXT = {
     "en": dict(forward="Forward", backward="Backward", leg=("our Triton kernels", "cuBLAS FP8", "LoRA, trained in bf16", "data"),
@@ -26,7 +26,12 @@ TEXT = {
                why="Why RTX 40 needed its own version", val="x · scale = 6.2533", tie="6.25 (halfway)", scale="not to scale",
                bad="Triton 3.8 and older on RTX 40: cut to fp16 first, it becomes exactly 6.25, and a tie rounds to 6.0",
                good="round once: 6.2533 is above halfway, so 6.5",
-               runs="One full training run on an RTX 5070 Ti", rows=("Fold A", "Fold B", "Fold A, second seed"), mins="{} min", times="{}x faster"),
+               runs="One full training run, RTX 5070 Ti Laptop", rows=("bf16", "FP8, patches 1 to 3", "with the fused MLP, 1 to 5"), mins="{} min", times="{}x",
+               one="GPU time of one MLP, forward and backward, 4,096 tokens", kinds=("PEFT", "torch.addmm", "fused MLP"), parts=("FP8 matmul", "everything else"),
+               mlp="One MLP, forward pass", before="PEFT: 26 steps, and most of them read and write a large tensor", after="Fused: 8 steps", leg3=("our Triton kernels", "cuBLAS FP8", "PyTorch"),
+               ops=dict(max="max", cast="cast", mm="matmul", drop="dropout", A="× A", B="× B", s="× s", add="+", silu="silu", mul="×"),
+               wide=(("cast + project", "x → FP8", "x·A, gate and up", "dropout"), ("add + SwiGLU", "LoRA add, twice", "silu, ×", "max of h"),
+                     ("cast + project", "h → FP8", "h·A, down", "dropout"), ("LoRA add", "addmm")), of="of x"),
     "ko": dict(forward="순전파", backward="역전파", leg=("우리 트리톤 커널", "cuBLAS FP8", "LoRA (bf16으로 학습)", "데이터"),
                cast="FP8 변환", cast1="최댓값 → 스케일 → 반올림", mm="FP8 행렬곱", w="× Wᵀ (고정, e4m3)", wt="× W (고정, e4m3)",
                epi="LoRA 더하기", la="드롭아웃, M×K → M×r", lb="N×r", same="같은 커널, e5m2", grad="LoRA 기울기", grad1="dA, dB → 옵티마이저",
@@ -35,11 +40,17 @@ TEXT = {
                why="RTX 40용을 따로 만든 이유", val="x · 스케일 = 6.2533", tie="6.25 (딱 중간)", scale="실제 비율 아님",
                bad="RTX 40 + 트리톤 3.8 이하: fp16으로 먼저 잘라서 딱 6.25가 되고, 중간값이라 6.0으로 내려감",
                good="한 번만 반올림: 6.2533은 중간보다 크니까 6.5",
-               runs="학습 한 번 전체 시간, RTX 5070 Ti", rows=("A 묶음", "B 묶음", "A 묶음, 다른 시드"), mins="{}분", times="{}배 빠름"),
+               runs="학습 한 번 전체 시간, RTX 5070 Ti 노트북", rows=("bf16", "FP8, 패치 1~3", "MLP까지 합침, 패치 1~5"), mins="{}분", times="{}배",
+               one="MLP 하나의 GPU 시간, 순전파 + 역전파, 4,096토큰", kinds=("PEFT", "torch.addmm", "합친 MLP"), parts=("FP8 행렬곱", "나머지 전부"),
+               mlp="MLP 하나, 순전파", before="PEFT: 26단계, 대부분 큰 텐서를 읽고 씀", after="합친 뒤: 8단계", leg3=("우리 트리톤 커널", "cuBLAS FP8", "PyTorch"),
+               ops=dict(max="최댓값", cast="변환", mm="행렬곱", drop="드롭아웃", A="× A", B="× B", s="× s", add="+", silu="silu", mul="×"),
+               wide=(("변환 + 투영", "x → FP8", "x·A, gate와 up", "드롭아웃"), ("더하기 + SwiGLU", "LoRA 더하기 둘", "silu, ×", "h의 최댓값"),
+                     ("변환 + 투영", "h → FP8", "h·A, down", "드롭아웃"), ("LoRA 더하기", "addmm")), of="x"),
 }
 
 
-RUNS = ((691, 329), (733, 333), (706, 294))  # seconds, bf16 and FP8, same order as "rows"
+RUNS = (1104, 484, 378)  # seconds, same order as "rows"
+ONE_MLP = ((8.98, 11.02), (9.09, 8.55), (8.06, 3.18))  # ms in FP8 matmuls and in everything else, same order as "kinds"
 
 
 class Svg:
@@ -87,7 +98,7 @@ def step(theme, lang):
     s.text(30, 42, L["forward"], 24, bold=True, anchor="start")
     x = 1218
     for kind, name in reversed(list(zip(("ours", "blas", "lora", "data"), L["leg"]))):
-        x -= sum(15.5 if ord(c) > 0x1100 else 8.2 for c in name)
+        x = round(x - sum(15.5 if ord(c) > 0x1100 else 8.2 for c in name), 1)
         s.text(x, 40, name, 16, s.t["sub"], anchor="start")
         s.out.append(f'<rect x="{x - 25}" y="26" width="17" height="17" rx="4" fill="{s.t[kind][0]}" stroke="{s.t[kind][1]}" stroke-width="2"/>')
         x -= 50
@@ -101,7 +112,7 @@ def step(theme, lang):
     s.node(30, 84, 130, 84, "data", "x", ["bf16"])
     s.node(230, 66, 230, 120, "ours", L["cast"], [L["cast1"]], "fp8_quant_kernel.py")
     s.node(530, 66, 230, 120, "blas", L["mm"], [L["w"]], "torch._scaled_mm")
-    s.node(830, 66, 240, 120, "ours", L["epi"], ["base + s · (xA)Bᵀ"], "fused_lora_epilogue.py")
+    s.node(830, 66, 240, 120, "lora", L["epi"], ["base + s · (xA)Bᵀ"], "torch.addmm")
     s.node(1130, 84, 90, 84, "data", "out", ["bf16"])
     s.node(230, 228, 230, 84, "lora", "lora_A", [L["la"]])
     s.node(530, 310, 230, 84, "lora", "lora_B", [L["lb"]])
@@ -154,24 +165,79 @@ def cast(theme, lang):
     s.save(f"cast-{lang}-{theme}.svg", L["inside"])
 
 
+def mlp(theme, lang):
+    s, L = Svg(1240, 560, theme), TEXT[lang]
+    s.text(30, 42, L["mlp"], 24, bold=True, anchor="start")
+    x = 1218
+    for kind, name in reversed(list(zip(("ours", "blas", "data"), L["leg3"]))):
+        x = round(x - sum(15.5 if ord(c) > 0x1100 else 8.2 for c in name), 1)
+        s.text(x, 40, name, 16, s.t["sub"], anchor="start")
+        s.out.append(f'<rect x="{x - 25}" y="26" width="17" height="17" rx="4" fill="{s.t[kind][0]}" stroke="{s.t[kind][1]}" stroke-width="2"/>')
+        x -= 50
+
+    def chip(x, y, w, h, kind, lines, size=16):
+        fill, edge = s.t[kind]
+        s.out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{fill}" stroke="{edge}" stroke-width="2"/>')
+        top = y + h / 2 - 22 * (len(lines) - 1) / 2 + 6
+        for i, line in enumerate(lines):
+            s.text(x + w / 2, top + i * 22, line, size if i == 0 else 15, None if i == 0 else s.t["sub"], bold=i == 0 and len(lines) > 1)
+
+    s.text(30, 92, L["before"], 18, s.t["sub"], anchor="start")
+    layer = (("max", "ours"), ("cast", "ours"), ("mm", "blas"), ("drop", "data"), ("A", "data"), ("B", "data"), ("s", "data"), ("add", "data"))
+    w, gap, left = 100, 11, 100
+    for row, (name, first) in enumerate((("gate", ()), ("up", ()), ("down", (("silu", "data"), ("mul", "data"))))):
+        y = 112 + row * 62
+        s.text(left - 18, y + 28, name, 17, anchor="end")
+        shift = 0 if first else 2
+        for i, (op, kind) in enumerate(first + layer):
+            chip(left + (i + shift) * (w + gap), y, w, 44, kind, [L["ops"][op]])
+    s.text(30, 352, L["after"], 18, s.t["sub"], anchor="start")
+    wide, mm = L["wide"], L["ops"]["mm"]
+    x, y = 30, 372
+    for w, kind, lines in ((96, "ours", (L["ops"]["max"], L["of"])), (212, "ours", wide[0]), (96, "blas", (mm, "gate")), (96, "blas", (mm, "up")), (212, "ours", wide[1]),
+                           (188, "ours", wide[2]), (96, "blas", (mm, "down")), (118, "data", wide[3])):
+        chip(x, y, w, 116, kind, lines, 17)
+        x += w + 9
+    s.save(f"mlp-{lang}-{theme}.svg", L["mlp"])
+
+
 def results(theme, lang):
-    s, L = Svg(1240, 400, theme), TEXT[lang]
+    s, L = Svg(1240, 540, theme), TEXT[lang]
+    grey, green, x0, per_min = s.t["data"][1], s.t["ours"][1], 270, 42
+
+    def bar(x, y, width, color, end=True):
+        tip = f"H{x + width - 4:.1f}a4 4 0 0 1 4 4V{y + 20}a4 4 0 0 1 -4 4" if end else f"H{x + width:.1f}V{y + 24}"
+        s.out.append(f'<path d="M{x:.1f} {y}{tip}H{x:.1f}Z" fill="{color}"/>')
+
+    def grid(top, bottom, step, count, scale, label):
+        for m in range(0, count * step + 1, step):
+            s.out.append(f'<path d="M{x0 + m * scale} {top}V{bottom}" stroke="{s.t["wire"]}" stroke-width="1" opacity="{1 if m == 0 else 0.3}"/>')
+            s.text(x0 + m * scale, bottom + 24, label.format(m), 15, s.t["sub"])
+
     s.text(30, 42, L["runs"], 24, bold=True, anchor="start")
-    grey, green, x0, per_min = s.t["data"][1], s.t["ours"][1], 250, 62
-    for x, color, name in ((1035, grey, "bf16"), (1130, green, "FP8")):
-        s.out.append(f'<rect x="{x}" y="27" width="16" height="16" rx="4" fill="{color}"/>')
-        s.text(x + 24, 41, name, 17, s.t["sub"], anchor="start")
-    for m in (0, 5, 10):
-        s.out.append(f'<path d="M{x0 + m * per_min} 74V356" stroke="{s.t["wire"]}" stroke-width="1" opacity="{1 if m == 0 else 0.35}"/>')
-        s.text(x0 + m * per_min, 380, L["mins"].format(m), 15, s.t["sub"])
-    for i, (name, pair) in enumerate(zip(L["rows"], RUNS)):
-        top = 90 + i * 90
-        s.text(x0 - 18, top + 31, name, 18, anchor="end")
-        for j, (sec, color) in enumerate(zip(pair, (grey, green))):
-            y, end = top + j * 26, x0 + sec / 60 * per_min
-            s.out.append(f'<path d="M{x0} {y}H{end - 4:.1f}a4 4 0 0 1 4 4V{y + 20}a4 4 0 0 1 -4 4H{x0}Z" fill="{color}"/>')
-            s.text(round(end + 12, 1), y + 18, f"{sec // 60}:{sec % 60:02d}", 18, bold=j == 1, anchor="start")
-        s.text(round(end + 70, 1), top + 44, L["times"].format(f"{pair[0] / pair[1]:.1f}"), 18, s.t["sub"], anchor="start")
+    grid(66, 208, 5, 4, per_min, L["mins"])
+    for i, (name, sec) in enumerate(zip(L["rows"], RUNS)):
+        y, end = 78 + i * 44, x0 + sec / 60 * per_min
+        s.text(x0 - 18, y + 18, name, 18, anchor="end", bold=i == 2)
+        bar(x0, y, sec / 60 * per_min, grey if i == 0 else green)
+        s.text(round(end + 12, 1), y + 19, f"{sec // 60}:{sec % 60:02d}", 18, bold=i == 2, anchor="start")
+        if i:
+            s.text(round(end + 66, 1), y + 19, L["times"].format(f"{RUNS[0] / sec:.1f}"), 18, s.t["sub"], anchor="start")
+    s.text(30, 298, L["one"], 24, bold=True, anchor="start")
+    x = x0
+    for color, name in zip(s.t["bars"], L["parts"]):
+        s.out.append(f'<rect x="{x}" y="318" width="16" height="16" rx="4" fill="{color}"/>')
+        s.text(x + 24, 332, name, 17, s.t["sub"], anchor="start")
+        x += 60 + sum(17 if ord(c) > 0x1100 else 9 for c in name)
+    grid(350, 492, 5, 4, per_min, "{} ms")
+    for i, (name, (matmul, rest)) in enumerate(zip(L["kinds"], ONE_MLP)):
+        y = 362 + i * 44
+        s.text(x0 - 18, y + 18, name, 18, anchor="end", bold=i == 2)
+        bar(x0, y, matmul * per_min - 2, s.t["bars"][0], end=False)
+        bar(x0 + matmul * per_min, y, rest * per_min, s.t["bars"][1])
+        for x, value, ink in ((x0 + matmul * per_min / 2, matmul, s.t["on"][0]), (x0 + (matmul + rest / 2) * per_min, rest, s.t["on"][1])):
+            s.text(round(x, 1), y + 18, f"{value:.1f}", 16, ink, bold=True)
+        s.text(round(x0 + (matmul + rest) * per_min + 12, 1), y + 19, f"{matmul + rest:.1f} ms", 18, bold=i == 2, anchor="start")
     s.save(f"results-{lang}-{theme}.svg", L["runs"])
 
 
@@ -180,5 +246,6 @@ if __name__ == "__main__":
         for lang in TEXT:
             step(theme, lang)
             cast(theme, lang)
+            mlp(theme, lang)
             results(theme, lang)
     print("wrote", ", ".join(sorted(p.name for p in HERE.glob("*.svg"))))

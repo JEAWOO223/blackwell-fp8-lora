@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Woojea (JEAWOO223)
 # Made with Theseus. https://github.com/JEAWOO223/blackwell-fp8-lora
-"""The three patches in a real training loop. Nothing to download.
+"""The patches in a real training loop. Nothing to download.
 
     python example_train.py
 
-Builds four layers of Qwen3.5-4B (real layer sizes, random weights) with LoRA on top and trains them twice on the same random tokens:
-first plain bf16, then with the patches. The first run also compiles the Triton kernels, so give it a few minutes.
+Builds four layers of Qwen3.5-4B (real layer sizes, random weights) with LoRA on top and trains them three times on the same random tokens:
+plain bf16, with patches 1 to 3, and with all five (the fused MLP and torch.addmm on top). The first run also compiles the Triton kernels, so give it a few minutes.
 """
 import os
 import statistics
@@ -21,7 +21,9 @@ from transformers import Qwen3_5ForCausalLM, Qwen3_5TextConfig
 
 import fla_norm_patch as FNP
 import fp8_linear
+import lora_addmm_patch
 import lora_autocast_patch as LAP
+import lora_mlp_fused
 
 if torch.cuda.get_device_capability() < (9, 0):  # RTX 40: same speed, same bits as PyTorch. See "RTX 40" in the README.
     import fp8_exact_quant
@@ -44,16 +46,19 @@ def build():
     return model.train()
 
 
-def patch(model):
+def patch(model, fused=False):
     print(FNP.apply(model))  # patch 3: RMSNorm
     print(len(fp8_linear.convert_to_fp8(model)), "layers now FP8")  # patch 1: frozen base weights
     LAP.disable_input_cast(model)  # patch 2: LoRA in bf16, together with maybe_autocast() below
+    if fused:
+        print(lora_mlp_fused.apply(model))  # patch 4: the whole MLP in fused kernels. After convert_to_fp8()
+        print(lora_addmm_patch.apply())  # patch 5: one torch.addmm for the LoRA layers that are left, here in attention
 
 
-def train(patched):
+def train(patched, fused=False):
     model = build()
     if patched:
-        patch(model)
+        patch(model, fused)
     params = [p for p in model.parameters() if p.requires_grad]
     optimizer = torch.optim.AdamW(params, lr=1e-4)
     data = torch.Generator("cuda").manual_seed(1)
@@ -83,8 +88,8 @@ def train(patched):
 if __name__ == "__main__":
     p = torch.cuda.get_device_properties(0)
     print(f"{p.name}, sm_{p.major}{p.minor}, torch {torch.__version__}")
-    plain, plain_losses, plain_peak = train(patched=False)
-    fast, fast_losses, fast_peak = train(patched=True)
+    runs = {"bf16": train(patched=False), "patches 1 to 3": train(patched=True), "patches 1 to 5": train(patched=True, fused=True)}
+    plain = runs["bf16"][0]
     print(f"\n{'':<14}{'ms per step':>12}{'speed':>8}{'peak GB':>9}   loss, first and last step")
-    print(f"{'bf16':<14}{plain:>12.0f}{1:>7.2f}x{plain_peak:>9.2f}   {plain_losses[0]:.4f}  {plain_losses[-1]:.4f}")
-    print(f"{'with patches':<14}{fast:>12.0f}{plain / fast:>7.2f}x{fast_peak:>9.2f}   {fast_losses[0]:.4f}  {fast_losses[-1]:.4f}")
+    for name, (ms, losses, peak) in runs.items():
+        print(f"{name:<14}{ms:>12.0f}{plain / ms:>7.2f}x{peak:>9.2f}   {losses[0]:.4f}  {losses[-1]:.4f}")

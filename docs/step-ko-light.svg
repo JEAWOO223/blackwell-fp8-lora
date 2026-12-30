@@ -45,10 +45,10 @@
 <text x="645.0" y="107.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#0969da" text-anchor="middle" font-weight="600">FP8 행렬곱</text>
 <text x="645.0" y="132.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#1f2328" text-anchor="middle">× Wᵀ (고정, e4m3)</text>
 <text x="645.0" y="157.0" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="14" fill="#59636e" text-anchor="middle">torch._scaled_mm</text>
-<rect x="830" y="66" width="240" height="120" rx="9" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
-<text x="950.0" y="107.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#1a7f37" text-anchor="middle" font-weight="600">LoRA 더하기</text>
+<rect x="830" y="66" width="240" height="120" rx="9" fill="#fbefff" stroke="#8250df" stroke-width="2"/>
+<text x="950.0" y="107.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#8250df" text-anchor="middle" font-weight="600">LoRA 더하기</text>
 <text x="950.0" y="132.0" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#1f2328" text-anchor="middle">base + s · (xA)Bᵀ</text>
-<text x="950.0" y="157.0" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="14" fill="#59636e" text-anchor="middle">fused_lora_epilogue.py</text>
+<text x="950.0" y="157.0" font-family="Consolas,'SF Mono',Menlo,monospace" font-size="14" fill="#59636e" text-anchor="middle">torch.addmm</text>
 <rect x="1130" y="84" width="90" height="84" rx="9" fill="#f6f8fa" stroke="#8c959f" stroke-width="2"/>
 <text x="1175.0" y="119.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="20" fill="#1f2328" text-anchor="middle" font-weight="600">out</text>
 <text x="1175.0" y="144.5" font-family="'Segoe UI','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Helvetica,Arial,sans-serif" font-size="16" fill="#1f2328" text-anchor="middle">bf16</text>

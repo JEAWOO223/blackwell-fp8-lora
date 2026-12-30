@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If this helped your work, please cite it like this."
 title: "blackwell-fp8-lora: FP8 kernels for LoRA training on consumer GPUs"
-abstract: "Small Triton kernels and patches that run the frozen part of LoRA training in FP8. Made by Woojea with Theseus (AI)."
+abstract: "Small Triton kernels and patches for LoRA training: the frozen weights in FP8, and the whole SwiGLU MLP in fused kernels. Made by Woojea with Theseus (AI)."
 type: software
 authors:
   - name: "Woojea (JEAWOO223)"
@@ -9,8 +9,8 @@ authors:
     website: "https://github.com/JEAWOO223"
 repository-code: "https://github.com/JEAWOO223/blackwell-fp8-lora"
 license: MIT
-version: "2026.12"
-date-released: "2026-12-30"
+version: "2026.12.31"
+date-released: "2026-12-31"
 keywords:
   - fp8
   - lora

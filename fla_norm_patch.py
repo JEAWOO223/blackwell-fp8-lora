@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import os
+import sys
 
 import torch
 
@@ -32,11 +33,10 @@ def pin_autotune_keys() -> str:
     스텝이 9 s · 1.6~1.7 s 로 튀었다(깨끗한 스텝은 1.02 s 로 기준 1.36 s 보다 25% 빠른데 평균은 더 느렸다). 키에서 빼면 D(열 수)마다
     한 번 고른 config 를 NB 가 달라도 그대로 쓴다 — 블록 수에 따른 최적 num_warps 차이는 작다(이득 대부분이 메모리 왕복 축소).
     """
-    import fla.modules.fused_norm_gate as G
-    import fla.modules.layernorm as L
+    import fla.modules  # noqa: F401 — norm 모듈을 불러온다(0.5 는 fla.modules.layernorm · fused_norm_gate, 0.6 은 fla.modules.norm.* 로 자리가 다르다)
 
     n = 0
-    for mod in (L, G):
+    for mod in [m for k, m in sorted(sys.modules.items()) if k.startswith("fla.modules.") and k.split(".")[-1] in ("layernorm", "fused_norm_gate")]:
         for name in dir(mod):
             if not name.endswith("_kernel"):
                 continue
